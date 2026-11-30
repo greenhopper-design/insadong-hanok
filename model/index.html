@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>인사동 대지 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceae4;--ink:#22211f;--mute:#6f6b63;--panel:rgba(250,249,246,.92);--line:#d6d2c8;--site:#e0602a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lbl{font-size:11px;color:#3b3934;background:rgba(255,255,255,.78);padding:1px 5px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.lbl.road{background:none;color:#5a564e;font-weight:500;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lbl.poi{font-size:10px;color:#7a3a1c;background:rgba(255,246,240,.85)}
+.lbl.site{background:var(--site);color:#fff;font-weight:700;font-size:13px;padding:3px 8px}
+#panel{position:fixed;top:16px;left:16px;width:280px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px;backdrop-filter:blur(6px)}
+h1{font-size:17px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:12px;margin-bottom:12px}
+.sec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.sec b{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:6px}
+label.t{display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 9px;cursor:pointer;color:var(--ink)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input[type=range]{width:100%}
+.lg{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:12px}
+.sw{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.15);flex:none}
+.note{font-size:11px;color:var(--mute);line-height:1.5}
+#compass{position:fixed;right:20px;top:20px;width:54px;height:54px}
+#toggle{display:none}
+@media (max-width:640px){#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:45%}#compass{right:12px;top:12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<svg id="compass" viewBox="-30 -30 60 60"><circle r="27" fill="rgba(255,255,255,.85)" stroke="#bbb"/><g id="needle"><path d="M0,-21 L6,4 L0,0 L-6,4Z" fill="#e0602a"/><text y="-23" text-anchor="middle" font-size="9" font-weight="700" fill="#22211f" dy="-1">N</text></g></svg>
+<div id="panel">
+  <button id="fold" style="float:right;padding:2px 8px" aria-label="패널 접기">접기</button>
+  <h1>인사동 대지 3D</h1>
+  <div class="sub">인사동7길·5길·인사동길 사이 블록 · 대지 약 <span id="area"></span>㎡ · 반경 280 m</div>
+
+  <div class="sec"><b>보기</b>
+    <div class="btns">
+      <button data-v="aerial" class="on">조감</button>
+      <button data-v="street">인사동길 눈높이</button>
+      <button data-v="plan">평면</button>
+      <button data-v="site">대지 확대</button>
+      <button data-v="design">설계안</button>
+      <button data-v="ne">네거리에서</button>
+      <button data-v="north">북쪽에서</button>
+      <button data-v="tower">한 채 가까이</button>
+      <button data-v="node">결구 확대</button>
+    </div>
+  </div>
+
+  <div class="sec" id="editSec"><b>점으로 그리기 (선이 갈라질 수 있음)</b>
+    <div class="btns">
+      <button id="edit">점 편집 켜기</button>
+      <button id="mode">마당집 보기</button>
+      <button id="stairBtn"><b>계단 한옥 (동 2층 → 서 5층)</b></button>
+      <button id="flowBtn">유선형 한 채</button>
+      <button id="twistBtn">비튼 탑 보기 (EX 106)</button>
+      <button id="nugakBtn">긴 채 + 누각 보기</button>
+      <button id="ex106Btn">라이노 비튼 탑 한옥 (GPT 렌더판)</button>
+      <button id="delPt">선택한 점 지우기</button>
+      <button id="resetPts">처음 점들로</button>
+      <button id="copyPts">좌표 복사</button>
+    </div>
+    <div class="note" style="margin-top:6px">편집을 켜면 위에서 내려다봐요. 빈 땅을 누르면 <b>고른 점(파랑)에서</b> 새 선이 뻗어요. 선 중간의 점을 고르고 누르면 거기서 선이 갈라져요. 점을 끌면 움직여요. 고른 점의 처마 높이·폭은 아래 막대로 바꿔요.</div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span>고른 점 처마 높이</span><span id="hVal">—</span></div>
+    <input type="range" id="hPt" min="3" max="25" step="0.1" value="8" disabled>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px"><span>고른 점 건물 폭 (벽 사이)</span><span id="wVal">—</span></div>
+    <input type="range" id="wPt" min="3" max="16" step="0.1" value="8" disabled>
+    <div class="note">3.3 m마다 층이 생기고 층 사이에 기와 눈썹처마가 둘러요. 지붕 높이 ≈ 처마 + 폭 × 0.3</div>
+    <textarea id="ptsText" readonly hidden style="width:100%;height:60px;font-size:11px;margin-top:6px"></textarea>
+  </div>
+
+  <div class="sec"><b>표시</b>
+    <label class="t"><input type="checkbox" id="design" checked> <b style="display:inline;color:var(--site);font-size:13px">설계안</b> (점·선으로 그리는 유선형 집 / 마당집)</label>
+    <label class="t"><input type="checkbox" id="ghost"> 대지 안 기존 건물 반투명</label>
+    <label class="t"><input type="checkbox" id="env"> 컨셉 높이 40 m 외곽선</label>
+    <label class="t"><input type="checkbox" id="hanok" checked> 작은 건물 한옥 지붕(추정)</label>
+    <label class="t"><input type="checkbox" id="trees" checked> 나무</label>
+    <label class="t"><input type="checkbox" id="labels" checked> 이름표</label>
+  </div>
+
+  <div class="sec"><b>해 · 그림자</b>
+    <div class="btns" id="season">
+      <button data-d="355">동지</button><button data-d="80" class="on">춘·추분</button><button data-d="172">하지</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span>시각</span><span id="hr"></span></div>
+    <input type="range" id="hour" min="7" max="18" step="0.25" value="14">
+  </div>
+
+  <div class="sec"><b>범례</b>
+    <div class="lg"><span class="sw" style="background:#e0602a"></span>대지 (<span id="area2"></span>㎡, 인사동 블록)</div>
+    <div class="lg"><span class="sw" style="background:#f4f2ec"></span>건물 · 높이 OSM 기록 <span id="nOsm"></span>동</div>
+    <div class="lg"><span class="sw" style="background:#dedad0"></span>건물 · 높이 면적으로 추정 <span id="nEst"></span>동</div>
+    <div class="lg"><span class="sw" style="background:#55534f"></span>한옥 지붕 (작은 건물 추정)</div>
+    <div class="lg"><span class="sw" style="background:#4c4b48"></span>차도 · 중앙선</div>
+    <div class="lg"><span class="sw" style="background:#c9c5bb"></span>보도 (연석 15 cm)</div>
+    <div class="lg"><span class="sw" style="background:#d9cdb4"></span>골목 · 보행로</div>
+    <div class="lg"><span class="sw" style="background:#7f9a62"></span>나무 · 녹지 (<span id="nTree"></span>그루)</div>
+  </div>
+
+  <div class="sec" id="dLegend"><b>설계안 부재</b>
+    <div class="lg"><span class="sw" style="background:#4b4b50"></span>기와 (암키와 면 · 수키와 골 · 용마루) — 지붕이 누운 곳</div>
+    <div class="lg"><span class="sw" style="background:#ead6ae"></span>막대 — 지붕이 일어서 벽이 된 곳</div>
+    <div class="lg"><span class="sw" style="background:#e2c79a"></span>서까래 · 선자연 · 부연 · 연함 · 평고대 · 추녀 · 사래 · 합각(팔작) · 박공</div>
+    <div class="lg"><span class="sw" style="background:#d9b98a"></span>배흘림 기둥 · 익공 · 보아지 · 창방 · 평방 · 소로 · 장여 · 대들보 · 사각 동자주 · 종보 · 마루대공 (오량: 주도리·중도리·종도리)</div>
+    <div class="lg"><span class="sw" style="background:#f6f1e4"></span>띠살 창호 · 머름 · <span class="sw" style="background:#efe9dc;display:inline-block;vertical-align:middle"></span> 회벽 · 인방</div>
+    <div class="lg"><span class="sw" style="background:#b8b2a5"></span>장대석 기단 3단 · 초석 · 우물마루</div>
+    <div class="lg"><span class="sw" style="background:#3d3f42"></span>강재 노드 (벽이 된 곳 층마다)</div>
+    <div class="note" id="dCount" style="margin-top:4px"></div>
+  </div>
+
+  <div class="sec note">
+    출처: © OpenStreetMap contributors (ODbL), 2026-11-27.<br>
+    높이 기록이 없는 건물은 바닥 면적으로 1·2·3·5·8층을 추정했어요. 160㎡ 미만 작은 건물은 한옥 지붕으로 그렸지만 실제 한옥인지는 확인하지 않았어요.
+    큰길(종로·삼일대로 등) 가로수는 9 m 간격 추정 배치, 나머지 <span id="nReal"></span>그루는 OSM에 찍힌 실제 나무예요. 지형 경사는 넣지 않았어요.
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const S = await (await fetch('scene.json', {cache: 'no-store'})).json();
+const $ = id => document.getElementById(id);
+// 2026-11-29 사용자 "줄여서 맞춰": 도로 중심선 블록(1,782㎡) 대신 차도·보도 뺀 추정 순대지 (data/site_check_261129.json, 이전 index_중심선대지.html)
+S.site = [[-24.58, -24.16], [-32.84, -5.25], [-14.06, 3.58], [17.55, 25.49], [20.25, 22.31], [31.51, 4.49]]; S.meta.site_area = 1332;
+$("area").textContent = $("area2").textContent = Math.round(S.meta.site_area).toLocaleString();
+
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const labelR = new CSS2DRenderer(); labelR.domElement.style.cssText='position:fixed;inset:0;pointer-events:none';
+document.body.appendChild(labelR.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#eceae4');
+scene.fog = new THREE.Fog('#eceae4', 420, 900);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.5, 3000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.495;
+
+// 로컬 좌표 (x=동, y=북) -> three (x, z=-y)
+const shapeOf = (o, h=[]) => {
+  const s = new THREE.Shape(o.map(([x,y]) => new THREE.Vector2(x, y)));
+  h.forEach(r => s.holes.push(new THREE.Path(r.map(([x,y]) => new THREE.Vector2(x, y)))));
+  return s;
+};
+const flat = (polys, y, mat, depth=0, shadow=true) => {
+  const gs = polys.map(p => {
+    const g = depth ? new THREE.ExtrudeGeometry(shapeOf(p.o, p.h), {depth, bevelEnabled:false}) : new THREE.ShapeGeometry(shapeOf(p.o, p.h));
+    g.rotateX(-Math.PI/2); g.translate(0, y, 0); return g;
+  });
+  if (!gs.length) return null;
+  const m = new THREE.Mesh(mergeGeometries(gs), mat); m.receiveShadow = shadow; m.castShadow = !!depth; scene.add(m); return m;
+};
+const M = c => new THREE.MeshStandardMaterial({color:c, roughness:.92, metalness:0});
+
+// 땅
+const ground = new THREE.Mesh(new THREE.CircleGeometry(S.meta.radius+140, 96), M('#e3e0d8'));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+flat(S.green, 0.02, M('#b9c7a2'));
+flat(S.foot, 0.04, M('#d9cdb4'));
+flat(S.carriage, 0.03, M('#4c4b48'));
+flat(S.walks, 0, M('#c9c5bb'), 0.15);           // 보도 = 15 cm 올라온 연석
+// 중앙선 (점선)
+{
+  const mat = new THREE.LineDashedMaterial({color:'#f2efe6', dashSize:3, gapSize:3});
+  S.center.forEach(l => {
+    const g = new THREE.BufferGeometry().setFromPoints(l.map(([x,y]) => new THREE.Vector3(x, .06, -y)));
+    const line = new THREE.Line(g, mat); line.computeLineDistances(); scene.add(line);
+  });
+}
+
+// 건물
+const matOsm = M('#f4f2ec'), matEst = M('#dedad0'), matRoof = M('#55534f');
+const matGhost = new THREE.MeshStandardMaterial({color:'#ffffff', transparent:true, opacity:.28, depthWrite:false});
+const groups = {osm:[], est:[], hanokWall:[], site:[]};
+const hanokRoofs = [];
+S.buildings.forEach(b => {
+  const isH = b.hanok && !b.site;
+  const h = isH ? 3.6 : b.ht;
+  const g = new THREE.ExtrudeGeometry(shapeOf(b.o, b.h), {depth:h, bevelEnabled:false});
+  g.rotateX(-Math.PI/2);
+  (b.site ? groups.site : isH ? groups.hanokWall : b.src==='osm' ? groups.osm : groups.est).push(g);
+  if (isH && b.rect) hanokRoofs.push(hipRoof(b.rect, h));
+});
+function hipRoof(r, base){
+  // 최소 회전 사각형 위 팔작에 가까운 우진각 지붕: 처마 0.6 m, 높이 2.2 m
+  const P = r.map(([x,y]) => new THREE.Vector2(x, y));
+  const c = P.reduce((a,p)=>a.add(p), new THREE.Vector2()).multiplyScalar(.25);
+  const e0 = P[1].clone().sub(P[0]), e1 = P[2].clone().sub(P[1]);
+  const [ax, w] = e0.length() >= e1.length() ? [e0, e1.length()] : [e1, e0.length()];
+  const u = ax.clone().normalize(), half = ax.length()/2, ov = 0.6;
+  const E = P.map(p => p.clone().add(p.clone().sub(c).normalize().multiplyScalar(ov*1.414)));
+  const k = Math.max(half - w/2, 0.3);
+  const r1 = c.clone().addScaledVector(u, k), r2 = c.clone().addScaledVector(u, -k), top = base + 2.2, eave = base - 0.25;
+  const v = (p, y) => new THREE.Vector3(p.x, y, -p.y);
+  const pts = [];
+  for (let i=0;i<4;i++){
+    const a = E[i], b = E[(i+1)%4], m = a.clone().add(b).multiplyScalar(.5);
+    const near = m.distanceTo(r1) < m.distanceTo(r2) ? r1 : r2;
+    pts.push(v(a,eave), v(b,eave), v(near,top));
+    if (Math.abs(b.clone().sub(a).normalize().dot(u)) > .7) { // 긴 변 = 사다리꼴
+      const far = near === r1 ? r2 : r1;
+      const pa = a.distanceTo(r1) < a.distanceTo(r2) ? r1 : r2, pb = b.distanceTo(r1) < b.distanceTo(r2) ? r1 : r2;
+      pts.length -= 3; pts.push(v(a,eave), v(b,eave), v(pb,top), v(a,eave), v(pb,top), v(pa,top));
+    }
+  }
+  const g = new THREE.BufferGeometry().setFromPoints(pts); g.computeVertexNormals(); return g;
+}
+const mk = (gs, mat, shadow=true) => { if(!gs.length) return null; const m = new THREE.Mesh(mergeGeometries(gs), mat); m.castShadow = shadow; m.receiveShadow = true; scene.add(m); return m; };
+mk(groups.osm, matOsm); mk(groups.est, matEst);
+const hanokWall = mk(groups.hanokWall, matEst);
+const roofMat = matRoof.clone(); roofMat.side = THREE.DoubleSide;
+const hanokRoof = mk(hanokRoofs.map(g => g.toNonIndexed ? g : g), roofMat);
+const siteOld = mk(groups.site, matGhost, false);
+flat(S.roofs, 4, M('#cfcac0'), 0.2);
+
+// 대지
+const siteShape = shapeOf(S.site);
+{
+  const g = new THREE.ShapeGeometry(siteShape); g.rotateX(-Math.PI/2);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color:'#e0602a', transparent:true, opacity:.55, polygonOffset:true, polygonOffsetFactor:-2}));
+  m.position.y = .2; m.receiveShadow = true; scene.add(m);
+  const ring = S.site.map(([x,y]) => new THREE.Vector3(x, .25, -y));
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ring), new THREE.LineBasicMaterial({color:'#e0602a'})));
+}
+// 40 m 외곽선
+const env = new THREE.Group(); scene.add(env);
+{
+  const g = new THREE.ExtrudeGeometry(siteShape, {depth:40, bevelEnabled:false}); g.rotateX(-Math.PI/2);
+  env.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 20), new THREE.LineDashedMaterial({color:'#e0602a', dashSize:1.2, gapSize:.8})));
+  env.children[0].computeLineDistances();
+  env.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:'#e0602a', transparent:true, opacity:.06, depthWrite:false, side:THREE.DoubleSide})));
+  const t = document.createElement('div'); t.className='lbl'; t.textContent='40 m'; const o = new CSS2DObject(t);
+  o.position.set(S.site[0][0], 40, -S.site[0][1]); env.add(o);
+}
+
+// ---------- 설계안: 곡선 하나(용마루 선)를 따라 이어지는 한 채
+// 점 = [x(동), y(북), 높이 m]. 높이가 낮으면 처마 자락, 보통이면 한옥 지붕과 칸, 높으면 서까래가 가팔라지며 막대 격자 탑
+const design = new THREE.Group(); scene.add(design);
+const designViews = {
+  design: [[12, 40, 62], [2, 3, 6.7]],         // 남쪽에서 (한옥 한 채 가운데)
+  ne:     [[62, 26, -48], [2, 5, 0]],         // 북동 인사동 네거리 쪽에서
+  tower:  [[58, 52, -26], [-8.5, 6, 7.7]],     // 비대칭 뿔 지붕 (동쪽 위에서, 사용자 스케치 각도)
+  north:  [[-40, 24, -62], [5, 3, -8]],       // 북쪽 찻집 땅에서
+  node:   [[-12, 6, 4], [-8, 3.5, -2]],       // 결구 확대 (생성 후 첫 기둥머리로 다시 맞춤)
+};
+// 처음 곡선 = 대지 외곽을 따라 도는 곡선 (scratchpad inset.py로 계산)
+// 2026-11-29 사용자: "웹에서 점 찍기, 폭·높이도 정하고, 선이 갈라질 수도 있게" → 점 [x, y, 처마 높이, 폭] + 선 [i, j] 그래프 (예전 한 줄 곡선은 index_점그리기전.html)
+const DEF_G = (() => { const c = [-0.84, -0.82], u = [0.8909, 0.4542], v = [-u[1], u[0]], P = (a, b, h, w) => [+(c[0] + u[0] * a + v[0] * b).toFixed(2), +(c[1] + u[1] * a + v[1] * b).toFixed(2), h, w];
+  return {n: [P(26, -1, 4.5, 7), P(10, -4, 7, 8), P(-8, -4, 10, 8), P(-24, -1, 12.5, 8), P(2, 4.5, 6, 5.5), P(-16, 5.8, 8, 5.2)], e: [[0, 1], [1, 2], [2, 3], [1, 4], [4, 5]]}; })();   // 인사동길에서 낮게 들어와 서쪽으로 오르고, 가운데서 북쪽 갈래 (사이 골목 약 2.7 m)
+const HALF = 4.5, OVER = 1.8, BAY = 6;
+const LS_KEY = 'insadong-graph-v1', LS_MODE = 'insadong-mode-v3';
+let GR = (() => { try { const v = JSON.parse(localStorage.getItem(LS_KEY)); if (v && Array.isArray(v.n) && v.n.length >= 2 && Array.isArray(v.e)) return v; } catch (e) {} return JSON.parse(JSON.stringify(DEF_G)); })();
+let PTS = GR.n;
+let MODE = (() => { try { return localStorage.getItem(LS_MODE) || 'stair'; } catch (e) { return 'stair'; } })();
+const savePts = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(GR)); localStorage.setItem(LS_MODE, MODE); } catch (e) {} };
+
+const COL = {stone:'#b5b0a5', col:'#5b4030', cap:'#c9a272', beam:'#5e4332', post:'#5b4030', purlin:'#5e4332', rafter:'#6b4c38', stick:'#ead6ae', steel:'#3d3f42',
+  tileRib:'#3b3b3f', ridge:'#35353a', buyeon:'#dcc193', yeonham:'#c9a876', bakgong:'#b08a5c', pungpan:'#4c3424', igong:'#c49562',
+  changbang:'#5e4332', pyeongbang:'#5e4332', jangyeo:'#634736', inbang:'#5a3f2e', wall:'#f1ede3', meoreum:'#6b4c38', hanji:'#f3efe4', sal:'#4f3626', boaji:'#7a5a40', soro:'#634736', sarae:'#5a3f2e', makse:'#d6d1c6', mangwa:'#444449', hip:'#4c3424', rail:'#5e4332', tcol:'#5b4030', brace:'#5b4030', slab:'#8a6a4c', leaf:'#6f8f58', paving:'#cfc6b2', water:'#4f8a86', glass:'#cfe4e6', counter:'#f1f0ea', fall:'#d9ecef', pebble:'#55585e'};
+const MATS = {}; for (const [k, c] of Object.entries(COL)) MATS[k] = new THREE.MeshStandardMaterial({color: c, roughness: k === 'steel' ? .35 : .8, metalness: k === 'steel' ? .6 : 0, ...(k === 'hanji' ? {emissive: '#ffcf8a', emissiveIntensity: .12} : {})});
+for (const [k, op] of [['glass', .32], ['fall', .55], ['water', .85]]) Object.assign(MATS[k], {transparent: true, opacity: op, roughness: .1, depthWrite: k !== 'glass'});   // 2026-11-30 레퍼런스: 통유리·물
+MATS.glass.emissive = new THREE.Color('#ffd9a0'); MATS.glass.emissiveIntensity = .18;
+const cylG = new THREE.CylinderGeometry(1, 1, 1, 7);
+const V3 = ([x, y, z]) => new THREE.Vector3(x, z, -y);
+
+function sampleSpine(pts) {
+  if (pts.length < 2) return [];
+  const plan = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'catmullrom', .5);
+  const hc = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[2], 0, 0)), false, 'catmullrom', .5);
+  const L = plan.getLength(), n = Math.max(2, Math.round(L / 0.45)), out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = plan.getUtoTmapping(i / n), p = plan.getPoint(t), tg = plan.getTangent(t);
+    out.push({x: p.x, y: p.z, h: Math.max(0.3, hc.getPoint(t).x), nx: -tg.z, ny: tg.x, s: i / n * L});
+  }
+  return out;
+}
+// 단면: 처마 끝(f=0) -> 용마루(f=1). 오목하게 휘는 지붕선 (앙곡)
+const eaveH = H => Math.min(4.2, Math.max(0.35, H * 0.42));
+const prof = (q, f) => { const z0 = Math.max(0.2, eaveH(q.h) - 0.5), Lm = HALF + OVER; return [Lm * (1 - f), z0 + (q.h - z0) * Math.pow(f, 1.4)]; };
+const fAtZ = (q, z) => { const z0 = Math.max(0.2, eaveH(q.h) - 0.5); return Math.pow((z - z0) / (q.h - z0), 1 / 1.4); };
+const at = (q, side, lat, z) => [q.x + q.nx * lat * side, q.y + q.ny * lat * side, z];
+
+// 생성기는 gen.js (높이 구간: 기와 한옥 / 지붕이 서는 전환 / 레퍼런스 타워)
+const GEN = await import('./gen.js?v=' + Date.now());
+const EX106 = await fetch('./ex106_hanok.json?v=' + Date.now()).then(r => r.json()).catch(() => null);   // 그래스호퍼 '한옥옷' Web 출력
+// 2026-11-28 곡선 생성은 뺌: 대지(인사동 블록) 외곽을 6.3 m 들인 선 위에 반듯한 한옥 동 셋 + 남서 모서리 층층 처마 타워
+//   (좌표는 scratchpad inset.py 계산값, 동마다 곧은 선 = 점 2개라서 휘지 않음, 끝은 팔작)
+// 2026-11-28 밤 사용자: "하나의 건물만" → 남쪽 변을 따라 한옥 한 채 (타워·동쪽·북쪽 동은 뺌, 이전 배치는 index_세채타워.html)
+const WINGS = [[[-22.11, -19.15, 7.5], [26.79, 5.78, 7.5]]];   // 남쪽 변 전체 (외곽선 6.3 m 안쪽)
+// 2026-11-28 사용자: "이단 한옥" → 남쪽 변 가운데 2층 한옥 한 채, 지구단위계획 최고 높이 10 m 안쪽 (1층 단층안은 index_한채단층.html)
+const TOWER = {c: [-0.84, -0.82], u: [0.8909, 0.4542], W: 50.4, D: 14.4, N: 2, FH: 3.0, OV: 2.4, RP: 0.375};   // 14×4칸 2층, 대지 외곽에 처마+0.6 m 남김, 높이 약 10 m   // 높이 = N·FH + 1.3 + D/2·RP ≈ 10.2 m   // 2026-11-29 순대지에 맞춰 북쪽으로 2.65 m 이동 (원래 [0.36, -3.18])
+// 2026-11-28 사용자: "한쪽을 우아하게 올리고 싶어" → 동쪽(인사동길)은 2층 한옥 입면, 서쪽으로 갈수록 덩어리는 좁아지고 층은 오름 (층마다 처마가 겹쳐 올라감)
+// 2026-11-28 밤 사용자: 빨간 부분(낮은 덩어리 지붕)은 베란다처럼 → 지붕 대신 마루 데크 + 난간. 인사동길 쪽 동쪽 3칸은 한옥 지붕 유지 (높이장안은 index_높이장.html)
+// 2026-11-28 밤 사용자 스케치: 동쪽 끝·가운데·서쪽 꼭대기 지붕 단면을 한쪽이 뿔처럼 솟고 반대로 길게 휘어 내려가게, 방향 번갈아 (베란다만 안은 index_베란다.html)
+const SEGS = [[3, 2, 0, 1], [3, 2, 1, 0], [3, 3, 1, -1], [3, 4, 1, 0], [2, 5, 0, 1]];   // 2026-11-30 사용자 사이트분석 컨셉 그림 "이건물로 다시 가줘" → 동 2층 → 서 5층 계단 한옥으로 복귀 (1·2·2·3·3층안은 index_계단5층복귀전.html)
+function blocks() {
+  let a = SEGS.reduce((s, [b]) => s + b, 0) * 3.6 / 2;
+  return SEGS.map(([b, N, dk, sw], i) => { const W = b * 3.6, ca = a - W / 2; a -= W;
+    return {...TOWER, c: [TOWER.c[0] + TOWER.u[0] * ca, TOWER.c[1] + TOWER.u[1] * ca], W, N, RP: N > 2 ? 0.5 : TOWER.RP, deck: !!dk, sw, TAIL: sw < 0 ? 3 : 6, arcade: 2.2,   // 2026-11-29 GPT 디자인 업데이트: 1층 남쪽 회랑 (이전안 index_맞배정자.html)
+
+      hideR: i > 0 ? Math.min(N, SEGS[i - 1][1]) : 0, hideL: i < SEGS.length - 1 ? Math.min(N, SEGS[i + 1][1]) : 0}; });
+}
+let SPN = null;
+const topH = () => SPN ? SPN.top : Math.max(...blocks().map(b => b.sw ? b.N * b.FH + 1 + (b.deck ? 3.55 : 1.0) + 4.2 + 2.2 : b.deck ? b.N * b.FH + 2.75 : b.N * b.FH + 1.3 + Math.min(b.W, b.D) / 2 * b.RP));
+// 계단 한옥 (동쪽 2층 → 서쪽 5층, 단마다 가게, 데크는 골목의 마당) — 2026-11-29 Version 47 그대로
+const EAST = 2;   // 2026-11-30 사용자 "빨간 부분 중정으로, 베란다 없애고, 사이트 외곽 라인 맞추고": 동쪽 두 단(2층 데크)은 대지선 따른 ㅁ자 중정 채 courtHouse로 바꿈
+const COURT = {outer: [[3.6, -7.2], [28.85, -7.2], [27.04, 12.82], [3.6, 9.63]], inner: [[9, -2.2], [21, -2.2], [21, 4.4], [9, 4.4]]};   // TOWER 틀 (a, b) m: 남·동·북 벽을 추정 순대지선에서 약 2.1 m 안으로 (처마 1.9 m)
+const SKY_B = [-TOWER.D / 2 + 0.9, -TOWER.D / 2 + 3.9];   // 하늘 골목 계단 폭 구간 (남쪽, 데크 가장자리에서 0.9 m 안, 폭 3 m)
+function stairGen() {
+  // 2026-11-28 밤 사용자: "새로 만든 지붕이 따로 논다" → 덩어리마다 얹던 뿔 지붕을 spine() 한 장으로 이음 (따로 얹은 안은 index_뿔지붕따로.html)
+  const bl = blocks(), ab = bl.map(b => { const ca = (b.c[0] - TOWER.c[0]) * TOWER.u[0] + (b.c[1] - TOWER.c[1]) * TOWER.u[1]; return {a0: ca - b.W / 2, a1: ca + b.W / 2, ZT: b.N * b.FH, deck: b.deck, s: b.sw}; });
+  SPN = GEN.spine({c: TOWER.c, u: TOWER.u, D: TOWER.D, blocks: ab, form: 'gable', roofs: false});   // 2026-11-29 사용자 전통 한옥 사진 "이런 느낌" → 지붕은 아래 pavilion(roofOnly) 팔작, spine은 받침만 (맞배 정자안 index_맞배정자2.html)   // 2026-11-28 밤 Seedream 이미지 B → 맞배 정자 지붕 (비대칭 뿔 단면안은 index_비대칭단지붕.html)
+  const eaveMax = i => { let m = 1e9; for (const a of [ab[i].a1 + 0.3, ab[i].a1 + 1.2, ab[i].a1 + 2.4, ab[i].a0 - 0.3, ab[i].a0 - 1.2, ...(ab[i].deck ? [] : [ab[i].a0, (ab[i].a0 + ab[i].a1) / 2, ab[i].a1])]) for (const y of [-(TOWER.D / 2 + 2.8), -TOWER.D / 2, TOWER.D / 2, TOWER.D / 2 + 2.8]) m = Math.min(m, SPN.Z(a, y)); return m; };   // 처마 끝이 한 장 지붕 밑면에 닿는 높이
+  // 2026-11-29 사용자: 단마다 얹은 팔작 지붕 조각을 X 표시 "이거 삭제" → 지붕 조각·정자 기둥 없이, 단마다 꼭대기는 난간 두른 마루 데크 (지붕 있던 안 index_계단팔작2.html)
+  const parts = bl.map((b, i) => i < EAST ? null : i === bl.length - 1
+    ? GEN.tower({...b, sw: 0, noRoof: true, eaveMax: b.N * b.FH + 0.5, openTop: true, glassGF: true})   // 맨 위 단: 데크 없이 지붕, 맨 위층은 벽 없는 '하늘 대청'
+    : GEN.tower({...b, sw: 0, deck: true, glassGF: true, cutR: i > EAST && b.N > bl[i - 1].N ? SKY_B : null})).filter(Boolean);
+  parts.push(GEN.courtHouse({c: TOWER.c, u: TOWER.u, ...COURT, FH: TOWER.FH, N: 2, wallW: 3}));   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
+  // 2026-11-29 사용자: "맨 위는 지붕으로, 베란다 없어도 됨" → 서쪽 5층 단에만 정통 팔작지붕 (모두 데크 안 index_모두데크.html)
+  { const L = bl.at(-1), ca = (L.c[0] - TOWER.c[0]) * TOWER.u[0] + (L.c[1] - TOWER.c[1]) * TOWER.u[1], aW = ca - L.W / 2 - 1.2, aE = ca + L.W / 2 + 0.6, ov = 2.0, HB = TOWER.D / 2 + 2.6, zb = 1 + L.N * L.FH + 0.6;
+    // 2026-11-30 사용자 "여기 이상하게 된거 같은데": 이 단은 길이(a) 9 m < 깊이(b) 19.6 m 인데 팔작은 용마루를 a 방향으로 놓아 용마루 길이가 음수 → 지붕이 꺼지고 망와가 몰림.
+    //   → 지붕을 90° 돌려 용마루를 깊이(남북) 방향으로, 물매 높이 = 반폭 × 0.7, 앙곡 0.9 m
+    const Wd = aE - aW - 2 * ov, Dd = 2 * HB - 2 * ov;
+    const R = GEN.pavilion({c: TOWER.c, u: [-TOWER.u[1], TOWER.u[0]], oa: 0, ob: -(aE + aW) / 2, W: Dd, D: Wd, N: 0, FH: 3, z0: zb - 0.75, OV: ov, roofOnly: true, LIFT: 0.9, PULL: 0.6, RH: (Wd / 2 + ov) * 0.7, RG: 0.5});
+    parts.push(R); SPN = {top: R.top};
+    for (const a of [ca - L.W / 2, ca + L.W / 2]) for (let y = -TOWER.D / 2; y <= TOWER.D / 2 + 1e-6; y += 3.6) {}   // (다락은 지붕 처마가 덮음)
+  }
+  // 2026-11-30 "임팩트가 강한 공간": 하늘 골목 — 낮은 데크에서 다음 높은 데크로 오르는 넓은 나무 계단을 남쪽 줄에 이어, 인사동길 쪽 2층 데크에서 서쪽 5층 하늘 대청까지 바깥으로 오름
+  parts.push(GEN.skyStair({c: TOWER.c, u: TOWER.u, b0: SKY_B[0] + 0.15, b1: SKY_B[1] - 0.15, steps: bl.slice(1).map((b, k) => ({b, L: bl[k], i: k + 1})).filter(x => x.b.N > x.L.N && x.i < bl.length - 1 && x.i - 1 >= EAST).map(x => ({aTop: ab[x.i].a1, aDir: 1, zLow: x.L.N * x.L.FH + 0.75, zHigh: x.b.N * x.b.FH + 0.75}))}));
+  // 2026-11-30 사용자 레퍼런스(목구조 + 통유리 + 흰 카운터, 지붕 속 테라스 채광 상자, 처마 물 떨어지는 못) 반영
+  { const Lb = bl.length - 1, hi = bl.slice(1).map((b, k) => ({b, L: bl[k], i: k + 1})).filter(x => x.b.N > x.L.N && x.i < Lb && x.i - 1 >= EAST);
+    parts.push(GEN.skyExtras({c: TOWER.c, u: TOWER.u, D: TOWER.D, bStair: SKY_B,
+      hall: {a0: ab[Lb].a0, a1: ab[Lb].a1, z: 1 + (bl[Lb].N - 1) * bl[Lb].FH + 0.125},
+      wells: bl.slice(0, Lb).map((b, i) => ({a: (ab[i].a0 + ab[i].a1) / 2 + 1.2, z: b.N * b.FH + 0.75})).slice(EAST),
+      pools: hi.map(x => ({a: ab[x.i].a1 + 2.45, z: x.L.N * x.L.FH + 0.75, zTip: x.b.N * x.b.FH + 0.85}))})); }
+  const G = {R: {}, B: {}, SURF: {tile: []}, Q: [], stoneStrips: [], area: 0};
+  for (const p of parts) {
+    for (const k of ['R', 'B']) for (const [t, l] of Object.entries(p[k])) (G[k][t] ||= []).push(...l);
+    for (const [k, l] of Object.entries(p.SURF)) (G.SURF[k] ||= []).push(...l);   // 2026-11-30 중정 채 기단(stone)도 합침 G.Q.push(...p.Q); G.stoneStrips.push(...p.stoneStrips); G.area += p.area;
+  }
+  G.area = (TOWER.W * (bl.length - EAST) / bl.length + 2 * TOWER.OV) * (TOWER.D + 2 * TOWER.OV) + GEN.courtHouse({c: TOWER.c, u: TOWER.u, ...COURT}).area;   // 서쪽 단(처마 포함, 근사) + 중정 채(처마 포함)
+  return G;
+}
+function generate() {
+  if (MODE === 'stair') return stairGen();
+  if (MODE === 'flow') { const G = GEN.flow({c: TOWER.c, u: TOWER.u}); SPN = {top: G.top}; return G; }   // 2026-11-30 "유선형 최대한 깔끔하게, 하나의 건물로"
+  if (MODE === 'ex106' && EX106) { const G = GEN.ex106({c: TOWER.c, u: TOWER.u}, EX106); SPN = {top: G.top}; return G; }   // 2026-11-30 라이노 EX106 한옥옷 (GPT 렌더 보고)
+  if (MODE === 'nugak') { const G = GEN.nugak({c: TOWER.c, u: TOWER.u}); SPN = {top: G.top}; return G; }   // 2026-11-30 사용자 그림: 긴 채 + 3단 누각
+  if (MODE === 'twist') { const G = GEN.twist({c: TOWER.c, u: TOWER.u}); SPN = {top: G.top}; return G; }   // 2026-11-30 GH 예제 EX 106 Twist + Surface split 한옥판
+  if (MODE === 'graph') { const G = GEN.paths({nodes: GR.n, edges: GR.e}); SPN = {top: G.top}; return G; }   // 점·갈래 선 그리기
+  // 2026-11-29 사용자: "쌈지길처럼 돌아 올라가는 타워" → 마당을 경사로가 두 바퀴 돌아 오르고 옥상 길 끝에 문루 (계단 3층안 index_계단3층.html)
+  const G = GEN.ssamzi({c: TOWER.c, u: TOWER.u, laps: 2}); SPN = {top: G.top}; return G;
+}
+
+const built = new THREE.Group(); design.add(built);
+const curveLine = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: '#e0602a'}));
+const handles = new THREE.Group(); design.add(handles); scene.add(curveLine);
+const hMat = new THREE.MeshBasicMaterial({color: '#e0602a'}), hSel = new THREE.MeshBasicMaterial({color: '#1f4e79'});
+let selected = -1, lastGen = null;
+const up = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), m4 = new THREE.Matrix4();
+
+function rebuild() {
+  built.children.forEach(o => { o.geometry !== cylG && o.geometry.type !== 'BoxGeometry' && o.geometry.dispose(); });
+  built.clear();
+  const G = generate(); lastGen = G;
+  let total = 0;
+  for (const [t, list] of Object.entries(G.R)) {
+    const im = new THREE.InstancedMesh(cylG, MATS[t], list.length); im.castShadow = im.receiveShadow = true;
+    list.forEach(([a, b, r], i) => {
+      const A = V3(a), B = V3(b), L = A.distanceTo(B) || 0.01;
+      Y.subVectors(B, A).normalize(); X.crossVectors(Y, up); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Z.crossVectors(X, Y).normalize();
+      m4.makeBasis(X, Y, Z); m4.scale(new THREE.Vector3(r, L, r)); m4.setPosition(A.add(B).multiplyScalar(.5)); im.setMatrixAt(i, m4);
+    });
+    built.add(im); total += list.length;
+  }
+  const boxG = new THREE.BoxGeometry(1, 1, 1);
+  for (const [t, list] of Object.entries(G.B)) {            // 판재: Y = 축, X = 수평 두께, Z = 높이
+    const im = new THREE.InstancedMesh(boxG, MATS[t], list.length); im.castShadow = im.receiveShadow = true;
+    list.forEach(([a, b, w, h], i) => {
+      const A = V3(a), Bv = V3(b), L = A.distanceTo(Bv) || 0.01;
+      Y.subVectors(Bv, A).normalize(); X.crossVectors(Y, up); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Z.crossVectors(X, Y).normalize();
+      m4.makeBasis(X, Y, Z); m4.scale(new THREE.Vector3(w, L, h)); m4.setPosition(A.add(Bv).multiplyScalar(.5)); im.setMatrixAt(i, m4);
+    });
+    built.add(im); total += list.length;
+  }
+  for (const k of ['hanji', 'slab', 'stone']) if (G.SURF[k] && G.SURF[k].length) {   // 라이노에서 온 면 (한지 벽·나무 다리·기단)
+    const g = new THREE.BufferGeometry().setFromPoints(G.SURF[k].map(V3)); g.computeVertexNormals();
+    const mt = MATS[k].clone(); mt.side = THREE.DoubleSide; const m = new THREE.Mesh(g, mt); m.castShadow = m.receiveShadow = true; built.add(m);
+  }
+  if (G.SURF.tile.length) {                                  // 암키와 면
+    const g = new THREE.BufferGeometry().setFromPoints(G.SURF.tile.map(V3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: '#4b4b50', roughness: .9, side: THREE.DoubleSide})); m.castShadow = m.receiveShadow = true; built.add(m);
+  }
+  G.stoneStrips.forEach(strip => {        // 우물마루 (기단 위 0.3 m, 기둥선 안쪽)
+    const l = strip.map(q => new THREE.Vector2(q.x + q.nx * (HALF + 0.2), q.y + q.ny * (HALF + 0.2)));
+    const r = strip.map(q => new THREE.Vector2(q.x - q.nx * (HALF + 0.2), q.y - q.ny * (HALF + 0.2))).reverse();
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape([...l, ...r]), {depth: 0.12, bevelEnabled: false}); g.rotateX(-Math.PI / 2); g.translate(0, 1.18, 0);
+    const m = new THREE.Mesh(g, M('#c9a46e')); m.receiveShadow = true; built.add(m);
+  });
+  G.stoneStrips.forEach(strip => {        // 장대석 기단 3단 (각 0.2 m, 위로 갈수록 좁아짐)
+   [[HALF + 1.6, 0], [HALF + 1.35, 0.2], [HALF + 1.1, 0.4]].forEach(([wd, z]) => {
+    const l = strip.map(q => new THREE.Vector2(q.x + q.nx * wd, q.y + q.ny * wd));
+    const r = strip.map(q => new THREE.Vector2(q.x - q.nx * wd, q.y - q.ny * wd)).reverse();
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape([...l, ...r]), {depth: 0.2, bevelEnabled: false}); g.rotateX(-Math.PI / 2); g.translate(0, z, 0);
+    const m = new THREE.Mesh(g, M(z === 0.2 ? '#aaa395' : '#b8b2a5')); m.castShadow = m.receiveShadow = true; built.add(m);
+   });
+  });
+  if (false) G.stoneStrips.forEach(strip => {        // (이전) 기단 띠 (높이 0.6 m)
+    const l = strip.map(q => new THREE.Vector2(q.x + q.nx * (HALF + 1.2), q.y + q.ny * (HALF + 1.2)));
+    const r = strip.map(q => new THREE.Vector2(q.x - q.nx * (HALF + 1.2), q.y - q.ny * (HALF + 1.2))).reverse();
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape([...l, ...r]), {depth: 0.6, bevelEnabled: false}); g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, M('#b8b2a5')); m.castShadow = m.receiveShadow = true; built.add(m);
+  });
+  // 곡선·점 손잡이
+  curveLine.geometry.dispose();
+  curveLine.geometry = new THREE.BufferGeometry().setFromPoints((G.lines || []).flatMap(l => l.slice(1).flatMap((p, k) => [new THREE.Vector3(l[k][0], 0.6, -l[k][1]), new THREE.Vector3(p[0], 0.6, -p[1])])));
+  handles.clear();
+  if (MODE === 'graph') PTS.forEach((p, i) => {
+    const hz = p[2] + p[3] * 0.3 + 3;                                                                 // 손잡이는 지붕 위로
+    const s = new THREE.Mesh(new THREE.SphereGeometry(1.3, 16, 10), i === selected ? hSel : hMat); s.position.set(p[0], hz, -p[1]); s.userData.i = i;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, hz, 6), i === selected ? hSel : hMat); stem.position.set(p[0], hz / 2, -p[1]);
+    const d = document.createElement('div'); d.className = 'lbl'; d.textContent = `${i + 1} · 높이 ${p[2].toFixed(1)} · 폭 ${p[3].toFixed(1)}`; const lb = new CSS2DObject(d); lb.position.set(p[0], hz + 2, -p[1]);
+    handles.add(s, stem, lb);
+  });
+  showHandles(editing);
+    const nCol = (G.R.col || []).length;
+  const siteA = S.meta.site_area, bA = G.area || 0;
+  $('dCount').textContent = MODE === 'stair' ? `건축면적 약 ${Math.round(bA).toLocaleString()}㎡ (처마 포함, 대지의 ${Math.round(bA / siteA * 100)}%) · 동쪽은 대지선을 따라 비스듬한 ㅁ자 2층 중정 채(가운데 흰 자갈 중정·소나무·얕은 못, 중정 쪽 통유리 + 흰 카운터, ㅁ자 한 장 기와지붕), 서쪽은 3층 → 4층 데크 → 5층 하늘 대청으로 오르는 계단 한옥(바깥 나무 계단, 처마 물받이 못, 유리 채광 상자), 가장 높은 곳 약 ${topH().toFixed(1)} m · 부재 ${total.toLocaleString()}개` : MODE === 'flow' ? `건축면적 약 ${Math.round(bA).toLocaleString()}㎡ (벽선 안, 대지의 ${Math.round(bA / siteA * 100)}%) · 지붕 하나로 덮은 유선형 한 채: 살짝 S로 휜 긴 배 모양, 인사동길 쪽 1층에서 서쪽으로 처마가 매끄럽게 올라 3층, 양 끝은 둥글게 모여 처마가 들린 코, 오목한 한옥 지붕 단면(기왓골·막새·용마루), 3 m 기둥·창방·층 인방·한지 살, 서까래, 장대석 기단, 가장 높은 곳 약 ${topH().toFixed(1)} m · 부재 ${total.toLocaleString()}개` : MODE === 'ex106' ? `건축면적 약 ${Math.round(bA).toLocaleString()}㎡ (기단 포함, 대지의 ${Math.round(bA / siteA * 100)}%) · 라이노 EX106 비튼 탑에 그래스호퍼 '한옥옷'을 입혀 ${lastGen.s} 배로 놓음: 나선 리본 = 기와 처마 띠(기왓골·막새 끝선·서까래·도리), 몸통 = 한지 벽 + 층 띠 + 살, 기울어진 꼭대기 = 기와 지붕 + 절병통, 장대석 기단 3단, 긴 꼬리 리본 = 인사동길로 내려오는 나무 다리 + 난간, 가장 높은 곳 약 ${topH().toFixed(1)} m · 부재 ${total.toLocaleString()}개` : MODE === 'nugak' ? `건축면적 약 ${Math.round(bA).toLocaleString()}㎡ (처마 포함, 대지의 ${Math.round(bA / siteA * 100)}%) · 왼쪽 2층 긴 채(팔작지붕, 2층 툇마루 난간) + 오른쪽 3단 누각(2층 툇마루, 1·2단 차양 겹처마 위마다 난간 툇마루, 꼭대기 팔작), 처마 밑마다 3단 공포(창방·평방·살미·첨차), 높이 ${lastGen.T.ZB} m 장대석 기단, 마당에서 누각 2층 툇마루로 오르는 바깥 나무 계단 (GPT 렌더 보고 고침), 가장 높은 곳 약 ${topH().toFixed(1)} m · 부재 ${total.toLocaleString()}개` : MODE === 'twist' ? `건축면적 약 ${Math.round(bA).toLocaleString()}㎡ (가장 부푼 층, 대지의 ${Math.round(bA / siteA * 100)}%) · 비튼 탑 ${lastGen.floors}층 (둥근 세모 단면을 3.3 m 층마다 올리며 모두 ${lastGen.twistDeg}° 비틂, 아래 ${lastGen.split}층은 면을 세로로 갈라 띄운 나무 띠, 위층은 한지 창호와 비틀린 살, 층마다 기와 눈썹처마, 꼭대기 추녀 들린 모임 기와지붕, 가장 높은 곳 약 ${topH().toFixed(1)} m) · 부재 ${total.toLocaleString()}개` : MODE === 'graph' ? `건축면적 약 ${Math.round(bA).toLocaleString()}㎡ (대지의 ${Math.round(bA / siteA * 100)}%, 겹친 곳은 두 번 셈) · 점 ${GR.n.length}개 · 선 ${GR.e.length}개로 그린 유선형 집 (점마다 처마 높이·폭, 3.3 m 층마다 기와 눈썹처마, 휜 기와지붕, 가장 높은 곳 약 ${topH().toFixed(1)} m) · 부재 ${total.toLocaleString()}개` : `건축면적 약 ${Math.round(bA).toLocaleString()}㎡ (대지의 ${Math.round(bA / siteA * 100)}%) · 돌아 오르는 마당집 (${lastGen.W0} × ${lastGen.D0} m, 가운데 긴 마당을 약 3% 경사로가 두 바퀴 돌아 오름, 바깥 띠 가게 ${lastGen.units}칸이 경사로 따라 한 뼘씩 오르고 칸마다 기와 눈썹처마가 나선 띠, 세 바퀴째는 옥상 길(${lastGen.ZTOP.toFixed(1)} m), 끝 인사동길 대문 위 팔작 문루, 네 모서리 RC 코어, 가장 높은 곳 약 ${topH().toFixed(1)} m) · 부재 ${total.toLocaleString()}개`;
+  const c0 = (G.R.cap || [])[0];
+  if (c0) { const p = V3(c0[0]); designViews.node = [[p.x - 5, p.y + 2, p.z + 6], [p.x, p.y, p.z]]; try { views.node = designViews.node; } catch (e) { /* 첫 생성 때는 views가 아직 없음 */ } }
+  $('ptsText').value = JSON.stringify(GR);
+}
+let editing = false, pending = false;
+// CSS2D 이름표는 부모가 숨겨져도 따로 숨겨야 함
+const showHandles = v => { handles.visible = curveLine.visible = v; handles.children.forEach(o => o.visible = v); };
+const schedule = () => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; rebuild(); }); };
+function selectPt(i) {
+  selected = i; const ok = i >= 0 && i < PTS.length;
+  $('hPt').disabled = $('wPt').disabled = !ok; $('hVal').textContent = ok ? `${i + 1}번 · ${PTS[i][2].toFixed(1)} m` : '—'; $('wVal').textContent = ok ? `${PTS[i][3].toFixed(1)} m` : '—';
+  if (ok) { $('hPt').value = PTS[i][2]; $('wPt').value = PTS[i][3]; }
+  schedule();
+}
+// 포인터: 점 끌기 / 땅 클릭으로 점 추가
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const toNdc = e => { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); };
+let drag = -1, downAt = null;
+canvas.addEventListener('pointerdown', e => {
+  if (!editing || MODE !== 'graph') return; toNdc(e); downAt = [e.clientX, e.clientY];
+  const hit = ray.intersectObjects(handles.children.filter(o => o.isMesh && o.userData.i !== undefined))[0];
+  if (hit) { drag = hit.object.userData.i; controls.enabled = false; selectPt(drag); canvas.setPointerCapture(e.pointerId); }
+});
+canvas.addEventListener('pointermove', e => {
+  if (drag < 0) return; toNdc(e); const p = new THREE.Vector3();
+  if (ray.ray.intersectPlane(groundPl, p)) { PTS[drag][0] = +p.x.toFixed(2); PTS[drag][1] = +(-p.z).toFixed(2); schedule(); }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!editing) return;
+  if (drag >= 0) { drag = -1; controls.enabled = true; savePts(); return; }
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5) {       // 끌지 않은 클릭 = 곡선 끝에 점 추가
+    toNdc(e); const p = new THREE.Vector3();
+    if (ray.ray.intersectPlane(groundPl, p)) { const k = selected >= 0 && selected < PTS.length ? selected : PTS.length - 1, src = PTS[k]; PTS.push([+p.x.toFixed(2), +(-p.z).toFixed(2), src[2], src[3]]); GR.e.push([k, PTS.length - 1]); savePts(); selectPt(PTS.length - 1); }
+  }
+  downAt = null;
+});
+$('hPt').oninput = e => { if (selected < 0) return; PTS[selected][2] = +e.target.value; $('hVal').textContent = `${selected + 1}번 · ${PTS[selected][2].toFixed(1)} m`; schedule(); savePts(); };
+$('wPt').oninput = e => { if (selected < 0) return; PTS[selected][3] = +e.target.value; $('wVal').textContent = `${PTS[selected][3].toFixed(1)} m`; schedule(); savePts(); };
+$('delPt').onclick = () => {                     // 점을 지우면 그 점의 선도 지움. 선 중간 점(이웃 둘)이면 양쪽을 다시 이어 줌
+  if (PTS.length <= 2) return; const k = selected >= 0 ? selected : PTS.length - 1;
+  const nb = GR.e.filter(e => e.includes(k)).map(([a, b]) => a === k ? b : a);
+  GR.e = GR.e.filter(e => !e.includes(k)); if (nb.length === 2) GR.e.push(nb);
+  PTS.splice(k, 1); GR.e = GR.e.map(([a, b]) => [a > k ? a - 1 : a, b > k ? b - 1 : b]); savePts(); selectPt(-1);
+};
+$('resetPts').onclick = () => { GR = JSON.parse(JSON.stringify(DEF_G)); PTS = GR.n; savePts(); selectPt(-1); };
+const setMode = m => { MODE = m; $('mode').textContent = MODE === 'graph' ? '마당집 보기' : '점 그리기 보기'; if (MODE !== 'graph' && editing) $('edit').click(); savePts(); schedule(); };
+$('twistBtn').onclick = () => setMode('twist');
+$('nugakBtn').onclick = () => setMode('nugak');
+$('flowBtn').onclick = () => setMode('flow');
+$('stairBtn').onclick = () => setMode('stair');
+$('ex106Btn').onclick = () => setMode('ex106');
+$('mode').onclick = () => setMode(MODE === 'graph' ? 'ssamzi' : 'graph');
+$('mode').textContent = MODE === 'graph' ? '마당집 보기' : '점 그리기 보기';
+$('copyPts').onclick = () => {
+  const t = $('ptsText'); t.hidden = false; t.select();
+  navigator.clipboard?.writeText(t.value).then(() => { $('copyPts').textContent = '복사했어요'; setTimeout(() => $('copyPts').textContent = '좌표 복사', 1500); }).catch(() => {});
+};
+$('edit').onclick = () => {
+  editing = !editing; if (editing && MODE !== 'graph') setMode('graph'); $('edit').textContent = editing ? '점 편집 끄기' : '점 편집 켜기'; $('edit').classList.toggle('on', editing);
+  showHandles(editing);
+  if (editing) { camera.position.set(0, 150, 0.01); controls.target.set(0, 0, 0); controls.update(); }
+};
+rebuild();
+
+// 나무 (인스턴스)
+const treeG = new THREE.Group(); scene.add(treeG);
+{
+  const n = S.trees.length;
+  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.14,.2,3,6), M('#6d5a45'), n);
+  const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1), M('#7f9a62'), n);
+  crown.castShadow = trunk.castShadow = true;
+  const o = new THREE.Object3D(); let seed = 7; const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
+  S.trees.forEach(([x,y], i) => {
+    const s = .85 + rnd()*.4;
+    o.position.set(x, 1.5*s, -y); o.scale.set(s,s,s); o.rotation.set(0,0,0); o.updateMatrix(); trunk.setMatrixAt(i, o.matrix);
+    o.position.set(x, 4.2*s, -y); o.scale.set(2.3*s, 2.0*s, 2.3*s); o.rotation.y = rnd()*6; o.updateMatrix(); crown.setMatrixAt(i, o.matrix);
+  });
+  treeG.add(trunk, crown);
+}
+
+// 이름표
+const labelG = new THREE.Group(); scene.add(labelG);
+const addLabel = (txt, x, y, z, cls) => { const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = txt; const o = new CSS2DObject(d); o.position.set(x, z, -y); labelG.add(o); return o; };
+S.roads.forEach(r => { if (Math.hypot(r.p[0], r.p[1]) < S.meta.radius) addLabel(r.name, r.p[0], r.p[1], 1.5, 'road'); });
+const poiLabels = S.pois.map(p => addLabel(p.name, p.p[0], p.p[1], 9, 'poi'));
+const syncPoi = () => poiLabels.forEach(o => o.visible = !design.visible);   // 설계안이 보이면 기존 가게 이름표 숨김
+syncPoi();
+{ const d = document.createElement('div'); d.className='lbl site'; d.textContent='대지 · 인사동'; const o = new CSS2DObject(d); o.position.set(0, 46, 0); scene.add(o); }
+
+// 빛 · 해
+scene.add(new THREE.HemisphereLight('#ffffff', '#b8b2a4', .75));
+const sun = new THREE.DirectionalLight('#fff6e8', 2.2);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, {left:-260, right:260, top:260, bottom:-260, near:10, far:1200});
+sun.shadow.bias = -0.0004; scene.add(sun, sun.target);
+let day = 80;
+function setSun(){
+  const hr = +$('hour').value, lat = 37.573 * Math.PI/180;
+  const dec = 23.44*Math.PI/180 * Math.sin(2*Math.PI*(284+day)/365);
+  const H = (hr - 12.5) * 15 * Math.PI/180;                    // 서울 경도 보정 약 -30분
+  const el = Math.asin(Math.sin(lat)*Math.sin(dec) + Math.cos(lat)*Math.cos(dec)*Math.cos(H));
+  const az = Math.atan2(Math.sin(H), Math.cos(H)*Math.sin(lat) - Math.tan(dec)*Math.cos(lat)); // 남쪽 기준, 서쪽 +
+  const d = 500, e = Math.max(el, 0.02);
+  sun.position.set(-Math.sin(az)*Math.cos(e)*d, Math.sin(e)*d, Math.cos(az)*Math.cos(e)*d); // x=동, z=남
+  sun.intensity = el > 0 ? 2.2 : 0.2;
+  $('hr').textContent = `${Math.floor(hr)}:${String(Math.round((hr%1)*60)).padStart(2,'0')} · 고도 ${Math.round(el*180/Math.PI)}°`;
+}
+$('hour').oninput = setSun;
+document.querySelectorAll('#season button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#season button').forEach(x => x.classList.remove('on')); b.classList.add('on'); day = +b.dataset.d; setSun();
+});
+setSun();
+
+// 시점
+const views = {
+  aerial: [[-170, 150, 190], [0, 8, 0]],
+  street: [[62, 1.7, -2], [10, 8, 8]],
+  plan:   [[0, 520, 0.01], [0, 0, 0]],
+  site:   [[-55, 60, 70], [0, 6, 0]],
+};
+const street = (() => { // 대지 동쪽 끝(인사동 네거리) 바깥 인사동길 위, 사람 눈높이에서 대지를 바라봄
+  const e = S.site.reduce((a, p) => p[0] > a[0] ? p : a), d = Math.hypot(e[0], e[1]);
+  const k = (d + 32) / d;
+  return [[e[0]*k, 1.7, -e[1]*k], [0, 10, 0]];
+})();
+views.street = street;
+Object.assign(views, designViews);
+function go(v){ const [p, t] = views[v]; camera.position.set(...p); controls.target.set(...t); if (innerWidth < innerHeight) camera.position.sub(controls.target).multiplyScalar(1.7).add(controls.target);   // 세로 화면은 가로가 좁아 1.7배 뒤로 controls.update();
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+const PHONE = innerWidth <= 640;   // 핸드폰: 설계안이 바로 보이게 시작하고 패널은 접어 둠
+go(PHONE ? 'design' : 'aerial');
+
+// 패널 접기: 제목·보기 버튼만 남김
+$('fold').onclick = () => { const f = $('fold').textContent === '접기';
+  document.querySelectorAll('#panel .sec').forEach((s, i) => { if (i) s.style.display = f ? 'none' : ''; });
+  $('fold').textContent = f ? '펼치기' : '접기'; };
+if (PHONE) $('fold').click();
+// 토글
+$('design').onchange = e => { design.visible = e.target.checked; $('dLegend').style.display = e.target.checked ? '' : 'none'; syncPoi(); };
+siteOld && (siteOld.visible = false); env.visible = false;
+$('ghost').onchange = e => siteOld && (siteOld.visible = e.target.checked);
+$('env').onchange = e => env.visible = e.target.checked;
+$('hanok').onchange = e => { hanokRoof && (hanokRoof.visible = e.target.checked); };
+$('trees').onchange = e => treeG.visible = e.target.checked;
+$('labels').onchange = e => labelG.visible = e.target.checked;
+
+$('nOsm').textContent = S.buildings.filter(b => b.src==='osm').length;
+$('nEst').textContent = S.buildings.filter(b => b.src==='est').length;
+$('nTree').textContent = S.trees.length;
+$('nReal').textContent = S.trees.filter(t => t[2]===0).length;
+
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); labelR.setSize(w, h); camera.aspect = w/h; camera.fov = w < h ? Math.min(75, 35 * h / w * 0.75) : 35; camera.updateProjectionMatrix(); }   // 세로 화면(핸드폰)은 가로 시야가 좁아지지 않게 세로 시야를 넓힘
+addEventListener('resize', resize); resize();
+const needle = $('needle');
+renderer.setAnimationLoop(() => {
+  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  needle.setAttribute('transform', `rotate(${Math.atan2(dir.x, -dir.z) * -180/Math.PI})`);
+});
+window.__ready = true;
+window.__view = (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); };   // 디버그·도판용 시점 지정
+window.__dbg = () => ({scene, gen: lastGen});   // 디버그: 장면·생성 결과
+</script>
+</body>
+</html>

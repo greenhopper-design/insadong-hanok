@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>인사동 계단 한옥</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 도면집처럼 — 본문 왼쪽, 오른쪽에 A1 표제란을 닮은 고정 목차(도면번호로 이동). 먹·기와 회색 + 한지 바탕 + 뇌록(단청 초록) 하나, 동선만 주홍 */
+:root{
+  --paper:#f1f2ee; --sheet:#fafaf7; --ink:#1c2125; --muted:#5d645f; --rule:#c7cbc4; --tile:#363b3f;
+  --accent:#2d7462; --route:#bf522f; --ok:#2d7462; --warn:#a8641b; --bad:#b3402a;
+  --serif:'Noto Serif KR',ui-serif,'Batang',serif; --sans:'Noto Sans KR',system-ui,'Malgun Gothic',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121517; --sheet:#1a1e21; --ink:#e6e7e2; --muted:#a3aaa4; --rule:#343a3d; --tile:#0c0e0f;
+  --accent:#5cbfa5; --route:#e0805e; --ok:#5cbfa5; --warn:#d9a25a; --bad:#e3826b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121517; --sheet:#1a1e21; --ink:#e6e7e2; --muted:#a3aaa4; --rule:#343a3d; --tile:#0c0e0f;
+  --accent:#5cbfa5; --route:#e0805e; --ok:#5cbfa5; --warn:#d9a25a; --bad:#e3826b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.page{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 72px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:40px}
+main{min-width:0;display:grid;gap:72px}
+/* 표제란 목차 */
+.tb{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;border:1.5px solid var(--ink);background:var(--sheet);font-size:13px}
+.tb .cell{padding:10px 12px;border-bottom:1px solid var(--rule)}
+.tb .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.tb .v{font-family:var(--serif);font-weight:700;font-size:15px;line-height:1.35}
+.tb nav a{display:grid;grid-template-columns:52px 1fr;gap:6px;padding:6px 12px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+.tb nav a:hover{background:var(--paper)}
+.tb nav a span:first-child{font-family:var(--mono);color:var(--muted);font-size:12px}
+.tb .cell:last-child{border-bottom:0}
+/* 머리 */
+.hero{display:grid;gap:20px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(46px,8.5vw,104px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 small{display:block;font-size:.3em;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:16px}
+.hero figure{margin:0}
+.hero img{width:100%;display:block}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)}
+.nums div{padding:12px 14px 12px 0;min-width:0}
+.nums dt{font-size:12px;color:var(--muted)}
+.nums dd{margin:0;font-family:var(--serif);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.nums dd em{font-style:normal;font-family:var(--sans);font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+/* 절 */
+section{display:grid;gap:20px;scroll-margin-top:24px}
+.sh{display:flex;align-items:baseline;gap:14px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;flex-wrap:wrap}
+.sh .no{font-family:var(--mono);font-size:13px;color:var(--muted)}
+h2{font-family:var(--serif);font-size:30px;margin:0;text-wrap:balance}
+p{margin:0;max-width:66ch}
+.lead{font-family:var(--serif);font-size:clamp(19px,2.2vw,23px);line-height:1.65;max-width:36em}
+.lead b{color:var(--accent)} .lead i{font-style:normal;color:var(--route)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.two > *{min-width:0}
+figure{margin:0}
+figure img{width:100%;display:block;border:1px solid var(--rule);background:var(--sheet)}
+button.zoom{all:unset;cursor:zoom-in;display:block}
+button.zoom:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* 분석 */
+.ana{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.ana figure img{aspect-ratio:4/3;object-fit:cover}
+.ana b{display:block;font-size:14px;margin-top:6px}
+.ana span{font-size:13px;color:var(--muted)}
+/* 공간 */
+.scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.scene p{font-size:15px;margin-top:8px}
+/* 도면집 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.sheets button.zoom img{aspect-ratio:841/594;object-fit:cover}
+.sheets .cap{display:flex;gap:8px;align-items:baseline;margin-top:6px;font-size:14px;min-width:0}
+.sheets .cap code{font-family:var(--mono);font-size:12px;color:var(--muted);flex:none}
+.sheets .cap span{overflow-wrap:anywhere}
+.sheets .cap small{margin-left:auto;font-family:var(--mono);color:var(--muted);flex:none}
+/* 표 */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:12.5px;border-bottom:1.5px solid var(--ink)}
+td.n{text-align:right;white-space:nowrap}
+tr.sum td{border-top:1.5px solid var(--ink);font-weight:700}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)} .chip.bad{color:var(--bad)}
+.note{font-size:13px;color:var(--muted)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.links a{display:block;border:1.5px solid var(--ink);padding:14px 16px;text-decoration:none;color:var(--ink);background:var(--sheet)}
+.links a b{display:block;font-family:var(--serif);font-size:18px}
+.links a span{font-size:13px;color:var(--muted)}
+.links a:hover{border-color:var(--accent)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px}
+/* 크게 보기 */
+dialog{border:0;padding:0;max-width:min(96vw,1600px);max-height:94vh;background:var(--sheet);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,13,.82)}
+dialog img{display:block;max-width:100%;max-height:82vh;margin:0 auto}
+dialog .bar{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--rule);flex-wrap:wrap}
+dialog .bar b{font-family:var(--serif)} dialog .bar code{font-family:var(--mono);color:var(--muted)}
+dialog .bar .sp{flex:1}
+dialog button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+@media (max-width:900px){
+  .page{grid-template-columns:minmax(0,1fr)}
+  .tb{position:static;order:-1}
+  .tb nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:no-preference){ .hero img{animation:rise .9s ease-out both} @keyframes rise{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}} }
+</style>
+
+<div class="page">
+<main>
+  <header class="hero" id="top">
+    <div class="eyebrow">제14회 한옥디자인 국제공모전 · 하이브리드 목구조 · 서울 종로구 인사동</div>
+    <h1>인사동 계단 한옥<small>중정 채와 하늘 골목</small></h1>
+    <figure>
+      <button class="zoom" data-src="img/ext.jpg" data-t="인사동길에서 본 전경" data-c="GPT 렌더">
+        <img src="img/ext.jpg" alt="인사동길 쪽에서 내려다본 긴 한옥. 동쪽은 낮고 서쪽으로 단이 오르며, 단 사이 데크에 사람들이 앉아 있고 맨 위 서쪽 단에 팔작지붕이 있다.">
+      </button>
+      <figcaption>인사동길 쪽 전경. 웹 3D 모델을 넣어 GPT로 만든 렌더</figcaption>
+    </figure>
+    <dl class="nums">
+      <div><dt>대지 (추정 순대지)</dt><dd>1,332<em>㎡</em></dd></div>
+      <div><dt>건폐율</dt><dd>59.0<em>%</em></dd></div>
+      <div><dt>용적률</dt><dd>171.5<em>%</em></dd></div>
+      <div><dt>최고 높이</dt><dd>21.25<em>m</em></dd></div>
+      <div><dt>도면</dt><dd>24<em>장 · A1</em></dd></div>
+    </dl>
+  </header>
+
+  <section id="concept">
+    <div class="sh"><span class="no">A-003</span><h2>개념</h2></div>
+    <p class="lead">인사동길은 안국역에서 종로까지 이어지는 평평한 걷는 길입니다. 이 집은 그 길을 대지 안에서 세웁니다. 네거리에서 들어서면 땅에 놓인 <b>흰 자갈 중정</b>을 먼저 만나고, 서쪽으로 갈수록 단이 오르며 데크가 골목의 마당이 됩니다. 남쪽 가장자리의 <i>나무 계단</i>이 데크를 이어, 꼭대기 팔작지붕 밑 <b>하늘 대청</b>까지 건물 바깥으로 오릅니다.</p>
+    <div class="two">
+      <figure><button class="zoom" data-src="img/concept.jpg" data-t="사이트 분석 → 컨셉" data-c="GPT 다이어그램"><img src="img/concept.jpg" alt="인사동 대지 분석에서 컨셉으로 이어지는 다이어그램 보드"></button><figcaption>사이트 분석 → 컨셉 (작은 결에서 오르는 계단 한옥)</figcaption></figure>
+      <figure><button class="zoom" data-src="img/plandiag.jpg" data-t="평면 다이어그램" data-c="GPT 다이어그램, 치수는 도면이 기준"><img src="img/plandiag.jpg" alt="1층, 2층, 지붕·데크 평면 다이어그램과 하늘 골목 동선"></button><figcaption>평면 다이어그램. 치수는 아래 도면집이 기준</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="site">
+    <div class="sh"><span class="no">A-005·006</span><h2>대지 분석</h2></div>
+    <p>OSM과 기상 자료로 만든 분석도 11장입니다. 단은 북쪽의 작은 결에서 남쪽의 큰 결로 오릅니다. 1층 통유리 가게는 음식점이 2.6배 많은 동네에 전통 업종을 되돌립니다. 지면 일조는 남쪽 가장자리가 가장 어둡습니다(동지 평균 3.4시간). 그래서 해는 땅이 아니라 3·4층 데크 높이에서 받도록 했고, 중정은 땅에 두었습니다. 데크 높이에서 일조를 따로 계산하지는 않았습니다.</p>
+    <div class="ana" id="ana"></div>
+  </section>
+
+  <section id="space">
+    <div class="sh"><span class="no">A-001·002</span><h2>공간</h2></div>
+    <div class="scene">
+      <figure><button class="zoom" data-src="img/interior.jpg" data-t="중정 채 1층" data-c="GPT 실내 아이디어"><img src="img/interior.jpg" alt="흰 카운터 너머 통유리로 자갈 중정과 소나무, 2층 회랑이 보이는 실내"></button>
+        <p><b>중정 채.</b> 대지선을 따라 꺾인 ㅁ자 2층 채입니다. 가운데 12 × 6.6 m 중정은 땅보다 0.3 m 낮춘 흰 자갈 마당입니다. 중정 쪽은 두 층 모두 기둥 사이 통유리이고, 1층에는 흰 카운터가 한 바퀴 돕니다.</p></figure>
+      <figure><button class="zoom" data-src="img/alley.jpg" data-t="하늘 골목" data-c="GPT 렌더"><img src="img/alley.jpg" alt="데크에서 넓은 나무 계단을 올려다본 모습. 위로 팔작지붕 아래 트인 하늘 대청이 보인다."></button>
+        <p><b>하늘 골목.</b> 폭 3.0 m, 17단(단 17.6 cm · 디딤 30 cm) 나무 계단이 3층 데크에서 4층 데크로 오릅니다. 위 처마는 계단 폭만큼 열려 있습니다. 4층 데크에서 문턱 하나를 넘으면 벽 없는 5층 하늘 대청(바닥 +13.0 m)입니다.</p></figure>
+      <figure><button class="zoom" data-src="img/pool.jpg" data-t="처마 물받이 못" data-c="GPT 렌더"><img src="img/pool.jpg" alt="해 질 녘 데크. 기와 처마 끝에서 물이 떨어져 긴 못으로 들어가고 앞에 유리 채광 상자가 빛난다."></button>
+        <p><b>처마 물받이 못.</b> 높은 단 처마 끝 바로 밑에 폭 0.9 m 못과 자갈 띠를 둡니다. 데크 가운데에는 3.6 × 2.4 m 유리 채광 상자를 두어 아래 가게로 낮빛을 내립니다.</p></figure>
+    </div>
+  </section>
+
+  <section id="sheets">
+    <div class="sh"><span class="no">G-001</span><h2>도면집</h2></div>
+    <p>지난주 「세 시간의 집」 도면집과 같은 양식입니다. A1 표제란, X·Y 그리드, 레벨 표기를 쓰고, 웹 3D 모델을 라이노로 옮겨 HiddenLine으로 그렸습니다. 썸네일을 누르면 크게 보이고, 화살표 키로 넘길 수 있습니다.</p>
+    <div class="tabs" role="group" aria-label="도면 묶음">
+      <button type="button" data-g="all" aria-pressed="true">전체 24</button>
+      <button type="button" data-g="gen" aria-pressed="false">일반·투시·분석</button>
+      <button type="button" data-g="plan" aria-pressed="false">평면</button>
+      <button type="button" data-g="elev" aria-pressed="false">입면</button>
+      <button type="button" data-g="sect" aria-pressed="false">단면·아이소</button>
+    </div>
+    <div class="sheets" id="sheetGrid"></div>
+  </section>
+
+  <section id="law">
+    <div class="sh"><span class="no">A-010·016</span><h2>면적과 법규</h2></div>
+    <div class="two">
+      <div class="tbl"><table>
+        <thead><tr><th>층</th><th>구성</th><th style="text-align:right">바닥면적</th></tr></thead>
+        <tbody>
+          <tr><td>1층</td><td>중정 채 370.80 + 서쪽 단 351.36 (남쪽 회랑 2.2 m 제외)</td><td class="n">722.16㎡</td></tr>
+          <tr><td>2층</td><td>중정 채 370.80 + 서쪽 단 414.72</td><td class="n">785.52㎡</td></tr>
+          <tr><td>3층</td><td>서쪽 세 단</td><td class="n">414.72㎡</td></tr>
+          <tr><td>4층</td><td>4층·5층 단</td><td class="n">259.20㎡</td></tr>
+          <tr><td>5층</td><td>하늘 대청 (벽 없음, 산입 여부 검토)</td><td class="n">103.68㎡</td></tr>
+          <tr class="sum"><td>연면적</td><td>용적률 171.5%</td><td class="n">2,285.28㎡</td></tr>
+          <tr><td>건축면적</td><td>외벽·기둥 중심선, 중정·처마 제외 · 건폐율 59.0%</td><td class="n">785.52㎡</td></tr>
+          <tr><td>중정</td><td>12.0 × 6.6 m</td><td class="n">79.20㎡</td></tr>
+        </tbody></table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>인사동 지구단위계획</th><th>기준 (2026-06 재정비 보도)</th><th>계획</th><th>판단</th></tr></thead>
+        <tbody>
+          <tr><td>건폐율</td><td>60% → 한옥 최대 90%</td><td>59.0%</td><td><span class="chip ok">적합</span></td></tr>
+          <tr><td>용적률</td><td>600%, 완화 최대 660%</td><td>171.5%</td><td><span class="chip ok">적합</span></td></tr>
+          <tr><td>층수</td><td>한옥 2층 + 전통문화 업종 1개 층</td><td>2 / 3·4·5층</td><td><span class="chip bad">초과</span></td></tr>
+          <tr><td>최고높이</td><td>구역별 4 m에서 최대 10 m 완화</td><td>21.25 m</td><td><span class="chip bad">초과</span></td></tr>
+          <tr><td>최대개발규모</td><td>내부 330 · 완충 660 · 간선 1,500㎡</td><td>1,332㎡</td><td><span class="chip warn">확인</span></td></tr>
+          <tr><td>지붕·주차</td><td>한식 기와 · 한옥 주차 면제</td><td>기와 · 주차 없음</td><td><span class="chip ok">적합</span></td></tr>
+        </tbody></table></div>
+    </div>
+    <p class="note">고시 원문과 지적 경계는 확인하지 못했습니다. 근거: 01_조사/인사동_지구단위계획_규제조사_261129.md, 도면집/인사동계단한옥_법규검토·면적분석.md. 층수와 높이를 맞추려면 서쪽 단을 3층(약 15.7 m)으로 낮추거나, 공공 개방 대청을 근거로 완화를 제안하는 안으로 설명해야 합니다.</p>
+  </section>
+
+  <section id="more">
+    <div class="sh"><span class="no">LINK</span><h2>더 보기</h2></div>
+    <div class="links">
+      <a href="model/"><b>웹 3D 모델</b><span>인사동 대지 위에서 돌려 보는 모델, 다른 안들도 버튼으로</span></a>
+      <a href="skyalley/"><b>하늘 골목 설명</b><span>오르는 순서, 치수 단면, 머무는 장면</span></a>
+    </div>
+  </section>
+
+  <footer>인사동 계단 한옥 · AI도시건축디자인 · 2026.11. 렌더와 다이어그램은 GPT 이미지 생성, 도면·면적은 웹 3D 모델 치수 기준. 학습·공모용 계획안이며 인허가 판단이 아닙니다.</footer>
+</main>
+
+<aside class="tb" aria-label="목차">
+  <div class="cell"><div class="k">Project title</div><div class="v">인사동 계단 한옥</div><div class="note">중정 채와 하늘 골목</div></div>
+  <nav>
+    <a href="#concept"><span>A-003</span><span>개념</span></a>
+    <a href="#site"><span>A-005</span><span>대지 분석</span></a>
+    <a href="#space"><span>A-001</span><span>공간</span></a>
+    <a href="#sheets"><span>G-001</span><span>도면집</span></a>
+    <a href="#law"><span>A-010</span><span>면적과 법규</span></a>
+    <a href="#more"><span>LINK</span><span>더 보기</span></a>
+  </nav>
+  <div class="cell"><div class="k">Scale</div><div>A1 1/100 · 배치 1/300</div></div>
+  <div class="cell"><div class="k">Date</div><div>2026.11</div></div>
+</aside>
+</div>
+
+<dialog id="dlg" aria-label="크게 보기">
+  <img id="dlgImg" alt="">
+  <div class="bar"><code id="dlgNo"></code><b id="dlgT"></b><span class="note" id="dlgC"></span><span class="sp"></span>
+    <button type="button" id="prev" aria-label="이전">←</button><button type="button" id="next" aria-label="다음">→</button><button type="button" id="close">닫기</button></div>
+</dialog>
+
+<script>
+const SHEETS = [["G-000","표지",1],["G-001","도면목록표",1],["A-001","외부 투시도",1],["A-002","실내 투시도",1],["A-003","평면 다이어그램",1],["A-005","대지 분석 (1)",1],["A-006","대지 분석 (2)",1],["A-010","건축개요도",1],["A-014","배치도",300],["A-016","건축·바닥 면적산출도",400],["A-311","1층 평면도",100],["A-312","2층 평면도",100],["A-313","3층 평면도",100],["A-314","4층 평면도",100],["A-315","5층 평면도 (하늘 대청)",100],["A-316","지붕 평면도",100],["A-321","남측 입면도 (인사동5길)",100],["A-322","북측 입면도 (인사동7길)",100],["A-323","동측 입면도 (인사동길)",100],["A-324","서측 입면도",100],["A-331","종단면도 A-A' (중정·하늘 대청)",100],["A-332","횡단면도 B-B' (중정 채)",100],["A-333","횡단면도 C-C' (4층 단·하늘 골목 계단)",100],["A-340","아이소메트릭",200]];
+const ANA = [["도형-배경","건물과 빈 땅의 짜임"],["결: 건물 크기","북쪽 100㎡ 미만 작은 결, 남쪽 종로 큰 결"],["길 위계·보행망","인사동길 = 안국역~종로 보행 축"],["프로그램","음식·카페 144 vs 갤러리·문방 55 (2.6배)"],["역사문화 자원","도화서 → 골동·고서 거리 → 금속활자 발굴"],["태양 궤적","동지 남중고도 29°, 하지 76°"],["40 m 그림자","겨울 그림자 74~199 m, 북쪽 작은 한옥 결 위로"],["일조 시간","지면 동지 평균 3.4시간, 남쪽 가장자리가 가장 어두움"],["바람 장미","겨울 서북서 막기, 여름 서남서 통풍"],["월별 기온","서울 월별 평균 기온"],["지표 피복·소음","건물 45%, 녹지 1%, 수관 0.3% · 소리는 보행 인파 위주"]];
+const group = d => d.startsWith('G') || /^A-0/.test(d) ? 'gen' : /^A-31/.test(d) ? 'plan' : /^A-32/.test(d) ? 'elev' : 'sect';
+const $ = id => document.getElementById(id);
+let list = [], idx = 0;   // 크게 보기 순서 (현재 보이는 묶음)
+function card(src, thumb, no, t, c) {
+  const b = document.createElement('button'); b.className = 'zoom'; b.type = 'button';
+  Object.assign(b.dataset, {src, t, c: c || '', no: no || ''});
+  const im = new Image(); im.src = thumb; im.alt = `${no ? no + ' ' : ''}${t}`; im.loading = 'lazy'; b.append(im); return b;
+}
+// 분석도
+ANA.forEach(([t, c], i) => { const f = document.createElement('figure'), n = String(i + 1).padStart(2, '0');
+  f.append(card(`ana/a${n}.jpg`, `ana/a${n}.jpg`, '', t, c)); f.insertAdjacentHTML('beforeend', `<b>${t}</b><span>${c}</span>`); $('ana').append(f); });
+// 도면
+function drawSheets(g) {
+  const grid = $('sheetGrid'); grid.innerHTML = '';
+  SHEETS.filter(s => g === 'all' || group(s[0]) === g).forEach(([d, n, S]) => {
+    const f = document.createElement('figure');
+    f.append(card(`sheets/${d}.jpg`, `sheets/t_${d}.jpg`, d, n, S > 1 ? `1/${S}` : ''));
+    const cap = document.createElement('div'); cap.className = 'cap';
+    cap.innerHTML = `<code>${d}</code><span>${n}</span>${S > 1 ? `<small>1/${S}</small>` : ''}`; f.append(cap); grid.append(f);
+  });
+}
+drawSheets('all');
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  drawSheets(b.dataset.g); try { localStorage.setItem('sheetGroup', b.dataset.g); } catch (e) {}
+}));
+try { const g = localStorage.getItem('sheetGroup'); if (g && g !== 'all') document.querySelector(`.tabs button[data-g="${g}"]`)?.click(); } catch (e) {}
+// 크게 보기
+const dlg = $('dlg');
+function show(i) { idx = (i + list.length) % list.length; const b = list[idx];
+  $('dlgImg').src = b.dataset.src; $('dlgImg').alt = b.dataset.t; $('dlgT').textContent = b.dataset.t; $('dlgNo').textContent = b.dataset.no; $('dlgC').textContent = b.dataset.c; }
+document.addEventListener('click', e => { const b = e.target.closest('button.zoom'); if (!b) return;
+  const scope = b.closest('#sheetGrid, #ana, .scene, .two, .hero') || document;
+  list = [...scope.querySelectorAll('button.zoom')]; show(list.indexOf(b)); if (!dlg.open) dlg.showModal(); });
+$('prev').onclick = () => show(idx - 1); $('next').onclick = () => show(idx + 1); $('close').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(idx + 1); if (e.key === 'ArrowLeft') show(idx - 1); });
+</script>
+
+</body>
+</html>

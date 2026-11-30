@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>하늘 골목</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 레이아웃: 큰 렌더 한 장 → 한 줄 요약 → 실제 치수 단면(오르는 순서) → 숫자 → 모델 화면 → 남은 과제. 기와 먹색 + 소나무 목재 + 한지 + 뇌록(단청 초록) 한 점 */
+:root{
+  --ground:#eef0ec; --paper:#f8f8f4; --ink:#22262a; --muted:#5f6660; --line:#c9cdc6;
+  --tile:#2d3236; --wood:#7a4e2d; --hanji:#fbf6e8; --stone:#b9b6ac; --accent:#2f7a68;
+  --serif:'Noto Serif KR',ui-serif,'Batang',serif; --sans:'Noto Sans KR',system-ui,'Malgun Gothic',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#16191b; --paper:#1d2124; --ink:#e7e8e3; --muted:#a2a8a2; --line:#353b3e;
+  --tile:#0f1113; --wood:#b07a4f; --hanji:#3a3528; --stone:#55534d; --accent:#5fbfa6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#16191b; --paper:#1d2124; --ink:#e7e8e3; --muted:#a2a8a2; --line:#353b3e;
+  --tile:#0f1113; --wood:#b07a4f; --hanji:#3a3528; --stone:#55534d; --accent:#5fbfa6; color-scheme:dark}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:56px}
+header{display:grid;gap:14px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(44px,8vw,88px);line-height:1.02;margin:0;text-wrap:balance}
+h1 small{display:block;font-weight:500;font-size:.32em;letter-spacing:.02em;margin-top:14px;color:var(--muted)}
+figure{margin:0}
+.hero img{width:100%;display:block;border-radius:4px}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+.lead{font-family:var(--serif);font-size:clamp(20px,2.6vw,26px);line-height:1.6;max-width:34em;margin:0;text-wrap:pretty}
+.lead b{color:var(--accent);font-weight:700}
+h2{font-family:var(--serif);font-size:28px;margin:0 0 6px;text-wrap:balance}
+section{display:grid;gap:18px}
+section > p{max-width:65ch;margin:0}
+.sec{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px;overflow-x:auto}
+.sec svg{display:block;min-width:640px;width:100%;height:auto}
+.stone{fill:var(--stone)} .wall{fill:var(--hanji);stroke:var(--wood);stroke-width:1.4}
+.floor{stroke:var(--wood);stroke-width:1;opacity:.55} .hall{fill:none}
+.col{stroke:var(--wood);stroke-width:3} .deck{stroke:var(--wood);stroke-width:4}
+.rail{stroke:var(--wood);stroke-width:1;stroke-dasharray:2 3}
+.roof{fill:var(--tile);stroke:var(--tile)} .stair{fill:none;stroke:var(--wood);stroke-width:1.6}
+.route{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:7 5;stroke-linejoin:round}
+.mark circle{fill:var(--accent)} .mark text{fill:var(--paper);font:700 12px var(--sans);text-anchor:middle}
+.lbl{fill:var(--muted);font:500 13px var(--sans)} .dim{fill:var(--muted);font:12px var(--sans);font-variant-numeric:tabular-nums} .tick{stroke:var(--muted);stroke-width:1}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;min-width:0}
+ol.steps .n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:3px}
+ol.steps b{display:block}
+ol.steps span{color:var(--muted);font-size:14px}
+dl.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:0;border-top:1px solid var(--line)}
+dl.nums div{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);min-width:0}
+dl.nums dt{font-size:13px;color:var(--muted)}
+dl.nums dd{margin:2px 0 0;font-family:var(--serif);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+dl.nums dd em{font-style:normal;font-family:var(--sans);font-size:14px;font-weight:400;color:var(--muted);margin-left:6px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.three img{width:100%;display:block;border-radius:4px;aspect-ratio:4/3;object-fit:cover}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.two > div{min-width:0}
+ul.plain{margin:0;padding-left:1.1em;max-width:65ch}
+ul.plain li{margin:4px 0}
+.glassl{stroke:var(--accent);stroke-width:2;opacity:.6} .pebble{fill:var(--stone)} .tree{stroke:var(--wood);stroke-width:3} .leaf{fill:var(--accent);opacity:.35}
+.water{stroke:var(--accent);stroke-width:5} .fall{stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3;opacity:.8}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px 28px}
+.feat > div{min-width:0;border-top:2px solid var(--accent);padding-top:10px}
+.feat p{margin:4px 0 0;font-size:15px;color:var(--ink)}
+.note{font-size:13px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">제14회 한옥디자인 국제공모전 · 인사동 계단 한옥 · 대표 공간</div>
+    <h1>하늘 골목<small>인사동길을 눕히지 않고 세운, 바깥 나무 계단 길</small></h1>
+  </header>
+
+  <figure class="hero">
+    <img src="img/render.jpg" alt="낮은 나무 데크에서 넓은 계단을 올려다본 모습. 계단 위로 다음 데크와 그 위 팔작지붕 아래 트인 하늘 대청이 보이고, 오른쪽에는 한지 벽 가게가 이어진다.">
+    <figcaption>3층 데크에서 서쪽을 올려다본 모습. 모델(아래 화면)을 넣어 GPT로 만든 분위기 렌더라 세부는 모델과 다를 수 있음.</figcaption>
+  </figure>
+
+  <p class="lead">인사동길 네거리에서 들어서면 먼저 땅에 놓인 <b>흰 자갈 중정</b>을 만나고, 서쪽으로 갈수록 단이 오르며 데크가 <b>골목의 마당</b>이 됩니다. 남쪽 가장자리의 폭 3 m 나무 계단이 데크를 이어, 꼭대기 팔작지붕 밑 <b>하늘 대청</b>까지 건물 바깥으로 걸어 오르게 합니다.</p>
+
+  <section>
+    <h2>오르는 길</h2>
+    <div class="sec"><svg viewBox="0 0 860 380" role="img" aria-labelledby="secT"><title id="secT">긴 방향 단면: 인사동길에서 중정을 지나 3층 데크, 계단, 4층 데크를 거쳐 5층 하늘 대청까지</title><rect x="2.8" y="338.8" width="761.6" height="13.199999999999989" class="stone"/><rect x="30.0" y="180.4" width="97.9" height="158.4" class="wall"/><line x1="30.0" y1="299.2" x2="127.9" y2="299.2" class="floor"/><line x1="30.0" y1="259.6" x2="127.9" y2="259.6" class="floor"/><line x1="30.0" y1="220.0" x2="127.9" y2="220.0" class="floor"/><line x1="32.7" y1="180.4" x2="32.7" y2="140.8" class="col"/><line x1="79.0" y1="180.4" x2="79.0" y2="140.8" class="col"/><line x1="125.2" y1="180.4" x2="125.2" y2="140.8" class="col"/><line x1="30.0" y1="180.4" x2="127.9" y2="180.4" class="deck"/><rect x="127.9" y="180.4" width="146.9" height="158.4" class="wall"/><line x1="127.9" y1="299.2" x2="274.8" y2="299.2" class="floor"/><line x1="127.9" y1="259.6" x2="274.8" y2="259.6" class="floor"/><line x1="127.9" y1="220.0" x2="274.8" y2="220.0" class="floor"/><line x1="127.9" y1="183.7" x2="274.8" y2="183.7" class="deck"/><line x1="127.9" y1="170.5" x2="274.8" y2="170.5" class="rail"/><rect x="274.8" y="220.0" width="146.89999999999998" height="118.80000000000001" class="wall"/><line x1="274.8" y1="299.2" x2="421.7" y2="299.2" class="floor"/><line x1="274.8" y1="259.6" x2="421.7" y2="259.6" class="floor"/><line x1="274.8" y1="223.3" x2="421.7" y2="223.3" class="deck"/><line x1="274.8" y1="210.1" x2="421.7" y2="210.1" class="rail"/><path d="M-2.6 125.0 Q38.2 132.9 57.2 88.0 L79.0 72.2 L100.7 88.0 Q119.8 132.9 160.6 125.0" class="roof"/><rect x="421.7" y="259.6" width="73.40000000000003" height="79.19999999999999" class="wall"/><line x1="421.7" y1="299.2" x2="495.1" y2="299.2" class="floor"/><path d="M421.7 262.9 Q445.5 260.9 458.4 226.6 Q478.8 260.9 510.1 262.9 Z" class="roof"/><rect x="658.3" y="259.6" width="93.90000000000009" height="79.19999999999999" class="wall"/><line x1="658.3" y1="299.2" x2="752.2" y2="299.2" class="floor"/><path d="M643.4 262.9 Q679.7 260.9 705.2 226.6 Q736.2 260.9 778.0 262.9 Z" class="roof"/><line x1="495.1" y1="338.8" x2="495.1" y2="259.6" class="glassl"/><line x1="658.3" y1="338.8" x2="658.3" y2="259.6" class="glassl"/><rect x="495.1" y="342.1" width="163.19999999999993" height="2.6999999999999886" class="pebble"/><line x1="540.0" y1="342.8" x2="541.4" y2="296.6" class="tree"/><circle cx="549.5" cy="287.3" r="16" class="leaf"/><line x1="587.6" y1="342.5" x2="642.0" y2="342.5" class="water"/><polyline points="344.2,223.3 344.2,221.0 340.1,221.0 340.1,218.6 336.0,218.6 336.0,216.3 331.9,216.3 331.9,214.0 327.8,214.0 327.8,211.7 323.8,211.7 323.8,209.3 319.7,209.3 319.7,207.0 315.6,207.0 315.6,204.7 311.5,204.7 311.5,202.3 307.4,202.3 307.4,200.0 303.4,200.0 303.4,197.7 299.3,197.7 299.3,195.3 295.2,195.3 295.2,193.0 291.1,193.0 291.1,190.7 287.0,190.7 287.0,188.4 283.0,188.4 283.0,186.0 278.9,186.0 278.9,183.7 274.8,183.7" class="stair"/><line x1="302.0" y1="225.3" x2="314.2" y2="225.3" class="water"/><line x1="304.7" y1="182.4" x2="304.7" y2="223.3" class="fall"/><line x1="308.1" y1="182.4" x2="308.1" y2="223.3" class="fall"/><line x1="311.5" y1="182.4" x2="311.5" y2="223.3" class="fall"/><polyline points="798.4,342.1 759.0,342.1 744.0,331.5 658.3,331.5 574.0,334.8 495.1,331.5 458.4,331.5 431.2,214.7 344.2,214.7 274.8,175.1 206.8,175.1 127.9,171.8 70.8,171.8" class="route"/><g class="mark"><circle cx="775.3" cy="328.1" r="10"/><text x="775.3" y="332.1">1</text></g><g class="mark"><circle cx="574.0" cy="320.8" r="10"/><text x="574.0" y="324.8">2</text></g><g class="mark"><circle cx="383.6" cy="200.7" r="10"/><text x="383.6" y="204.7">3</text></g><g class="mark"><circle cx="310.2" cy="181.6" r="10"/><text x="310.2" y="185.6">4</text></g><g class="mark"><circle cx="79.0" cy="157.8" r="10"/><text x="79.0" y="161.8">5</text></g><text x="799.8" y="367.8" class="lbl" text-anchor="end">인사동길 · 동</text><text x="-2.6" y="367.8" class="lbl" text-anchor="start">서</text><text x="576.7" y="367.8" class="lbl" text-anchor="middle">중정</text><text x="807.9" y="230.6" class="dim">9.5</text><line x1="780.7" y1="226.6" x2="805.2" y2="226.6" class="tick"/><text x="807.9" y="187.7" class="dim">12.75</text><line x1="780.7" y1="183.7" x2="805.2" y2="183.7" class="tick"/><text x="807.9" y="76.2" class="dim">21.4</text><line x1="780.7" y1="72.2" x2="805.2" y2="72.2" class="tick"/><text x="807.9" y="48.4" class="dim">m</text></svg></div>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>인사동길 네거리</b><span>대지선을 따라 비스듬한 중정 채의 동쪽 입구로 들어섬</span></div></li>
+      <li><span class="n">2</span><div><b>흰 자갈 중정 · 12 × 6.6 m</b><span>소나무 한 그루와 얕은 못. 사방이 통유리 가게라 안이 다 보임</span></div></li>
+      <li><span class="n">3</span><div><b>3층 데크 · 9.75 m</b><span>중정 서쪽 날개의 실내 계단으로 올라 처음 하늘로 나옴</span></div></li>
+      <li><span class="n">4</span><div><b>나무 계단 17단</b><span>위 처마가 계단 폭만큼 열려 하늘을 보며 4층 데크 12.75 m로</span></div></li>
+      <li><span class="n">5</span><div><b>하늘 대청 · 13.0 m</b><span>문턱 하나 넘어 벽 없는 5층 마루. 지붕 끝 약 21.4 m</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>왜 이 공간인가</h2>
+    <div class="two">
+      <div><p>인사동길은 안국역에서 종로까지 이어지는 평평한 걷는 길입니다. 대지는 북쪽의 작은 한옥·가게 결과 남쪽 종로의 큰 건물 결 사이에 있어, 건물을 동쪽 2층에서 서쪽 5층으로 계단처럼 올렸습니다. 하늘 골목은 그 오름을 실내 승강기가 아니라 바깥 길로 겪게 합니다.</p></div>
+      <div><p>대지 분석에서 지면 일조는 남쪽 가장자리가 가장 어둡게 나왔습니다(동지 평균 3.4시간). 그래서 해는 땅이 아니라 3·4층 데크 높이에서 받도록 했습니다. 계단은 인사동5길 쪽 남쪽 줄에 두어 길에서 보이게 했습니다. 오르는 사람은 길과 마당을 내려다보고, 계단에 앉은 사람은 객석이 됩니다. 데크 높이의 일조는 아직 따로 계산하지 않았습니다. 가게는 계단 옆 한지 벽 뒤에 단마다 이어집니다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>중정 채</h2>
+    <p>동쪽 2층 데크를 없애고, 그 자리를 대지 경계선을 따라 북·동쪽 벽이 비스듬히 꺾인 ㅁ자 2층 채로 바꿨습니다. 가운데 12 × 6.6 m 중정은 땅보다 0.3 m 낮춘 흰 자갈 마당이고, 둘레 가게는 중정 쪽을 두 층 모두 통유리로 열어 붓·종이·도자기를 파는 공방과 화랑이 마당을 함께 씁니다. 지붕은 ㅁ자 한 장으로 돌아 네 모서리 처마가 들립니다.</p>
+    <div class="two">
+      <figure><img src="img/plan.jpg" alt="1층, 2층, 지붕·데크 평면 다이어그램. 동쪽 ㅁ자 중정 채와 서쪽 계단 단, 하늘 골목 동선이 주황 점선으로 표시되어 있다."><figcaption>평면 다이어그램 (GPT 생성). 치수는 아래 표와 모델이 기준이고, 지붕 평면 아래 라벨 하나는 글자가 깨져 있음</figcaption></figure>
+      <figure><img src="img/interior.jpg" alt="1층 가게 안에서 흰 카운터 너머 통유리로 자갈 중정과 소나무, 2층 회랑과 기와 처마를 본 실내 장면"><figcaption>실내 아이디어: 모델 실내 컷을 넣어 GPT로 발전시킨 장면. 카운터 위 한지 등과 2층 회랑 난간은 웹 모델에도 넣음</figcaption></figure>
+    </div>
+    <div class="feat">
+      <div><b>대지선을 따른 바깥 벽</b><p>남쪽은 인사동5길에 나란히, 북·동쪽은 추정 순대지선에서 약 2.1 m 안으로 꺾어 처마(1.9 m)까지 대지 안에 둡니다.</p></div>
+      <div><b>중정 쪽 통유리 + 흰 카운터</b><p>1층은 유리에서 0.75 m 안에 흰 카운터를 한 바퀴 두르고 스툴을 0.75 m마다 놓아, 앉으면 모두 마당을 봅니다.</p></div>
+      <div><b>ㅁ자 한 장 지붕</b><p>용마루가 채 가운데를 돌고 바깥·중정 양쪽으로 오목하게 내려갑니다. 벽 7.0 m, 용마루 약 9.5 m.</p></div>
+      <div><b>바닥 면적</b><p>둘레 채 약 371㎡ × 2개 층, 중정 약 79㎡.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>머무는 장면</h2>
+    <figure class="hero">
+      <img src="img/render_pool.jpg" alt="해 질 녘 나무 데크. 높은 단의 기와 처마 끝에서 물이 커튼처럼 떨어져 아래 긴 못으로 들어가고, 앞에는 빛나는 유리 채광 상자, 왼쪽에는 위로 오르는 나무 계단, 위층 대청에는 흰 카운터에 앉은 사람들이 보인다.">
+      <figcaption>데크에서 본 처마 물받이 못과 유리 채광 상자, 위로 하늘 대청 카운터. 모델(아래 화면)을 넣은 GPT 분위기 렌더.</figcaption>
+    </figure>
+    <div class="feat">
+      <div><b>처마 물받이 못</b><p>높은 단 처마 끝 바로 밑, 낮은 데크에 폭 0.9 m의 얕은 못과 0.2 m 자갈 띠를 둡니다. 처마 끝(데크 위 약 3.1 m)에서 물줄기가 32 cm 간격으로 떨어져, 비 오는 날에는 빗물이 그대로 이 줄을 따릅니다.</p></div>
+      <div><b>유리 채광 상자</b><p>데크마다 3.6 × 2.4 m, 높이 1.1 m의 유리 상자를 북쪽으로 비켜 둡니다. 데크는 아래 가게의 지붕이고, 이 상자로 가게에 낮빛이 내려가며 밤에는 데크의 등이 됩니다.</p></div>
+      <div><b>나무 기둥 사이 통유리</b><p>1층은 기둥 사이를 하방만 남기고 모두 유리로 채웁니다. 인사동길에서 가게 안의 붓·종이·고서가 그대로 보이고, 목구조가 안팎에서 같은 모습으로 드러납니다.</p></div>
+      <div><b>하늘 대청 카운터</b><p>벽 없는 5층 마루의 서·남·북 세 면을 따라 높이 1.05 m, 폭 0.6 m의 흰 카운터를 두르고 스툴을 0.75 m마다 놓습니다. 동쪽은 4층 데크에서 들어오는 입구라 비워 둡니다.</p></div>
+    </div>
+    <p class="note">레퍼런스: 오래된 목구조에 통유리와 흰 카운터를 넣어 자갈 마당을 둘러싼 카페, 기와지붕 사이를 파고든 옥상 테라스, 처마 끝에서 물이 떨어지는 수공간.</p>
+  </section>
+
+  <section>
+    <h2>치수</h2>
+    <dl class="nums">
+      <div><dt>계단 폭</dt><dd>3.0 m<em>난간 안 2.7 m</em></dd></div>
+      <div><dt>한 층 오름</dt><dd>17단<em>단 17.6 cm · 디딤 30 cm</em></dd></div>
+      <div><dt>계단 길이</dt><dd>5.1 m<em>한 번에, 쉼참 없음</em></dd></div>
+      <div><dt>처마 끊은 폭</dt><dd>3.0 m<em>계단 자리만</em></dd></div>
+      <div><dt>데크 위 처마 끝</dt><dd>약 2.4 m<em>내밈 2.4 m</em></dd></div>
+      <div><dt>하늘 대청</dt><dd>7.2 × 14.4 m<em>벽 없이 기둥만</em></dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <h2>모델에서 본 모습</h2>
+    <div class="three">
+      <figure><img src="img/model_aerial.jpg" alt="남동쪽 위에서 본 계단 한옥 모델. 데크 사이를 잇는 계단 두 곳과 처마가 끊긴 자리가 보인다."><figcaption>남동쪽 조감. 동쪽 ㅁ자 중정 채와 서쪽 계단 단</figcaption></figure>
+      <figure><img src="img/model_stair.jpg" alt="3층 데크에서 4층 데크로 오르는 나무 계단과 그 위 처마가 끊긴 모습"><figcaption>3층 → 4층 계단. 위 처마를 계단 폭만큼 끊음</figcaption></figure>
+      <figure><img src="img/model_pool.jpg" alt="낮은 데크 위 처마 끝에서 내려오는 물줄기와 긴 못, 가운데 유리 채광 상자"><figcaption>처마 물받이 못과 유리 채광 상자</figcaption></figure>
+      <figure><img src="img/model_hall.jpg" alt="4층 데크에서 본 하늘 대청. 기둥 사이로 흰 카운터와 스툴이 세 면을 두른다."><figcaption>하늘 대청의 흰 카운터와 스툴</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>아직 풀지 않은 것</h2>
+    <ul class="plain">
+      <li>중정에서 3층 데크로 오르는 서쪽 날개의 실내 계단은 아직 모델에 없습니다.</li>
+      <li>가장 높은 곳이 약 21.4 m라, 조사한 인사동 기준(최고 3층, 약 15.7 m)을 넘습니다.</li>
+      <li>승강기 등 무장애 동선과 피난 계단은 아직 검토하지 않았습니다.</li>
+    </ul>
+  </section>
+
+  <footer>치수는 웹 3D 모델(gen.js tower·skyStair, 층고 3.0 m) 값. 렌더 두 장은 GPT 이미지 생성. 2026-11-30. <a href="../">← 프로젝트 사이트</a></footer>
+</div>
+
+</body>
+</html>
