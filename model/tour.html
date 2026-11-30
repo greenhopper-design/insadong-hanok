@@ -324,7 +324,7 @@ const savePts = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(GR)); 
 
 const COL = {stone:'#b5b0a5', col:'#5b4030', cap:'#c9a272', beam:'#5e4332', post:'#5b4030', purlin:'#5e4332', rafter:'#6b4c38', stick:'#ead6ae', steel:'#3d3f42',
   tileRib:'#3b3b3f', ridge:'#35353a', buyeon:'#dcc193', yeonham:'#c9a876', bakgong:'#b08a5c', pungpan:'#4c3424', igong:'#c49562',
-  changbang:'#5e4332', pyeongbang:'#5e4332', jangyeo:'#634736', inbang:'#5a3f2e', wall:'#f1ede3', meoreum:'#6b4c38', hanji:'#f3efe4', sal:'#4f3626', boaji:'#7a5a40', soro:'#634736', sarae:'#5a3f2e', makse:'#d6d1c6', mangwa:'#444449', hip:'#4c3424', rail:'#5e4332', tcol:'#5b4030', brace:'#5b4030', slab:'#8a6a4c', leaf:'#6f8f58', paving:'#cfc6b2', water:'#4f8a86', glass:'#cfe4e6', counter:'#f1f0ea', fall:'#d9ecef', pebble:'#55585e'};
+  changbang:'#5e4332', pyeongbang:'#5e4332', jangyeo:'#634736', inbang:'#5a3f2e', wall:'#f1ede3', meoreum:'#6b4c38', hanji:'#f3efe4', sal:'#4f3626', boaji:'#7a5a40', soro:'#634736', sarae:'#5a3f2e', makse:'#d6d1c6', mangwa:'#444449', hip:'#4c3424', rail:'#5e4332', tcol:'#5b4030', brace:'#5b4030', slab:'#8a6a4c', leaf:'#6f8f58', paving:'#cfc6b2', water:'#4f8a86', glass:'#cfe4e6', counter:'#f1f0ea', cushion:'#b9a27c', ink:'#2c2d2f', figure:'#3e4046', fall:'#d9ecef', pebble:'#55585e'};
 const MATS = {}; for (const [k, c] of Object.entries(COL)) MATS[k] = new THREE.MeshStandardMaterial({color: c, roughness: k === 'steel' ? .35 : .8, metalness: k === 'steel' ? .6 : 0, ...(k === 'hanji' ? {emissive: '#ffcf8a', emissiveIntensity: .12} : {})});
 for (const [k, op] of [['glass', .32], ['fall', .55], ['water', .85]]) Object.assign(MATS[k], {transparent: true, opacity: op, roughness: .1, depthWrite: k !== 'glass'});   // 2026-11-30 레퍼런스: 통유리·물
 MATS.glass.emissive = new THREE.Color('#ffd9a0'); MATS.glass.emissiveIntensity = .18;
@@ -389,7 +389,8 @@ function stairGen() {
     {a0: -24.9, b0: 0.6, w: 3.0, run: 2.55, levels: [1, 4, 7, 10, 13], walls: true, top: 13},
     {a0: 4.0, b0: 4.9, w: 3.0, run: 2.55, levels: [1, 4]},
     {a0: 0.2, b0: -4.8, w: 3.0, run: 2.55, levels: [1, 4, 7, 9.75], walls: true, top: 12.2}],
-    lifts: [{a0: -21.4, b0: 3.2, s: 2.0, z0: 1, z1: 15.6}]}));   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
+    lifts: [{a0: -21.4, b0: 3.2, s: 2.0, z0: 1, z1: 15.6}]}));
+  parts.push(GEN.interiors({c: TOWER.c, u: TOWER.u}));   // 2026-11-30 실사에 나온 가게 실내 (가구·칸막이·등·사람)   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
   // 2026-11-29 사용자: "맨 위는 지붕으로, 베란다 없어도 됨" → 서쪽 5층 단에만 정통 팔작지붕 (모두 데크 안 index_모두데크.html)
   { const L = bl.at(-1), ca = (L.c[0] - TOWER.c[0]) * TOWER.u[0] + (L.c[1] - TOWER.c[1]) * TOWER.u[1], aW = ca - L.W / 2 - 1.2, aE = ca + L.W / 2 + 0.6, ov = 2.0, HB = TOWER.D / 2 + 2.6, zb = 1 + L.N * L.FH + 0.6;
     // 2026-11-30 사용자 "여기 이상하게 된거 같은데": 이 단은 길이(a) 9 m < 깊이(b) 19.6 m 인데 팔작은 용마루를 a 방향으로 놓아 용마루 길이가 음수 → 지붕이 꺼지고 망와가 몰림.
@@ -810,7 +811,7 @@ window.__cap = (P, L, w = 1600, h = 900) => { const s = new THREE.Vector2(); ren
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = 35; camera.position.copy(P); camera.lookAt(L); camera.updateProjectionMatrix();
   renderer.render(scene, camera); const url = canvas.toDataURL('image/png');
   renderer.setSize(s.x, s.y, false); camera.aspect = a; camera.fov = f; camera.updateProjectionMatrix(); return url; };
-window.__tour = {STOPS, TW, TOVER, camera, controls, fly, setNight, iso, ghost, setOpen};
+window.__tour = {STOPS, TW, TOVER, camera, controls, fly, setNight, iso, ghost, setOpen, CUTP};
 $('toPhoto').onclick = () => { isoOff(); showPhoto(null); };
 $('toIso').addEventListener('click', () => { if ($('photo').style.display !== 'none') { $('photo').style.display = 'none'; } });
 $('to3d').onclick = () => { isoOff(); overview(); };

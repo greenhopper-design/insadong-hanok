@@ -1636,3 +1636,65 @@ export function cores(o) {
   }
   return {R, B, SURF: {tile: []}, Q: [], stoneStrips: [], area: 0};
 }
+
+// ================= 실내 (2026-11-30 사용자 "그전에 뽑은 실사를 3D에 반영해야지") — 드리미나·GPT 실사에 나온 가게 실내를 모델에 넣음
+//   서쪽 세 단: 3층 단 a −7.2~3.6 (N3) · 4층 단 −18~−7.2 (N4) · 5층 단 −25.2~−18 (N5), b −7.2~7.2, 1층 남쪽 회랑 b < −5.0. 중정 채 북쪽 날개 b 4.4~10, a 9~21.
+//   1층 가게(필방·표구 / 고서점 / 전시) · 2층 공방 + 중정 채 한지 공방 · 3층 화랑 · 4층 찻집 · 5층 하늘 대청 등. TOWER 틀 (a 동, b 북) m, z = GL 기준.
+export function interiors(o) {
+  const R = {}, B = {};
+  const add = (t, a, b, r) => (R[t] ||= []).push([a, b, r]);
+  const box = (t, a, b, w, h) => (B[t] ||= []).push([a, b, w, h]);
+  const {c, u} = o, v = [-u[1], u[0]], pt = (a, b, z) => [c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b, z];
+  const blk = (t, a0, b0, a1, b1, z, h) => box(t, pt(a0, (b0 + b1) / 2, z + h / 2), pt(a1, (b0 + b1) / 2, z + h / 2), b1 - b0, h);   // a 방향 상자 (바닥 z 에서 높이 h)
+  const table = (a, b, z, la, lb, h, t = 'slab') => { blk(t, a - la / 2, b - lb / 2, a + la / 2, b + lb / 2, z + h - 0.05, 0.05);
+    for (const [ea, eb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) add(t, pt(a + ea * (la / 2 - 0.06), b + eb * (lb / 2 - 0.06), z), pt(a + ea * (la / 2 - 0.06), b + eb * (lb / 2 - 0.06), z + h - 0.05), 0.03); };
+  const lamp = (a, b, z) => { add('counter', pt(a, b, z + 3.0 - 0.3), pt(a, b, z + 2.35), 0.008); add('hanji', pt(a, b, z + 2.35), pt(a, b, z + 1.95), 0.22); };
+  const person = (a, b, z, sit = false) => { const h = sit ? 0.75 : 1.2, z0 = z + (sit ? 0.45 : 0);
+    add('figure', pt(a, b, z0), pt(a, b, z0 + h), 0.17); add('figure', pt(a, b, z0 + h + 0.08), pt(a, b, z0 + h + 0.3), 0.1); };
+  const shelf = (a0, a1, b, z, h = 2.0) => { blk('meoreum', a0, b - 0.02, a1, b + 0.02, z, h);            // 등판
+    for (let k = 0; k <= 4; k++) blk('slab', a0, b - 0.18, a1, b + 0.18, z + k * h / 4.4, 0.03);              // 선반
+    for (let k = 0; k < 4; k++) for (let x = a0 + 0.1; x < a1 - 0.1; x += 0.09) blk(['boaji', 'cushion', 'ink', 'makse'][(((k + Math.round(x * 7)) % 4) + 4) % 4], x, b - 0.12, x + 0.06, b + 0.1, z + k * h / 4.4 + 0.03, 0.28 + Math.abs((x * 13) % 0.1));   // 음수 a 에서도 0~3   // 책·두루마리
+  };
+  const plinth = (a, b, z) => { blk('counter', a - 0.3, b - 0.3, a + 0.3, b + 0.3, z, 0.95); add('makse', pt(a, b, z + 0.95), pt(a, b, z + 1.3), 0.13); };
+  const scroll = (a, b, z, wa = 0.8, wall = 1) => { blk('ink', a - wa / 2 - 0.04, b - 0.015, a + wa / 2 + 0.04, b + 0.015, z + 0.85, 1.45); blk('wall', a - wa / 2, b - wall * 0.02 - 0.015, a + wa / 2, b - wall * 0.02 + 0.015, z + 0.95, 1.25); };
+  const screen = (a, b0, b1, z, h = 2.3) => box('hanji', pt(a, b0, z + h / 2), pt(a, b1, z + h / 2), 0.06, h);   // 가게 사이 한지 칸막이 (b 방향)
+  const cushion = (a, b, z) => blk('cushion', a - 0.25, b - 0.25, a + 0.25, b + 0.25, z, 0.08);
+  const Z = k => 1 + 3 * (k - 1);
+  // --- 가게 사이 칸막이 (1·2층), 서쪽 단 등
+  for (const k of [1, 2]) { const z = Z(k); for (const a of [-7.2, -18.0]) { screen(a, k === 1 ? -5.0 : -7.0, -1.2, z); screen(a, 1.2, 7.0, z); } }
+  for (const k of [1, 2, 3, 4]) for (const [a0, a1, N] of [[-7.2, 3.6, 3], [-18, -7.2, 4], [-25.2, -18, 5]]) if (k <= N) {
+    const z = Z(k); for (let a = a0 + 1.8; a < a1; a += 3.6) for (const b of [-3.6, 0, 3.6]) if (!(a < -21 && b > 0) && !(a > 0 && b < -0.5)) lamp(a, b, z); }   // 계단실 A·C 피함
+  // --- 1층: 3층 단 = 필방·표구, 4층 단 = 고서점, 5층 단 = 전시·가게
+  { const z = Z(1);
+    shelf(-6.6, -0.6, 6.7, z); table(-4.6, 1.6, z, 2.0, 0.9, 0.85); table(-2.0, -2.2, z, 1.6, 0.8, 0.85);   // 붓·먹·종이 진열대
+    for (const a of [-6.0, -4.8, -3.6]) scroll(a, -1.0, z, 0.55); person(-4.0, 0.4, z); person(-1.2, 2.6, z);
+    shelf(-17.4, -7.8, 6.7, z); for (const b of [2.4, -1.2]) shelf(-16.4, -11.6, b, z, 1.8); table(-9.6, 0.4, z, 1.8, 0.9, 0.8); person(-10.6, -2.6, z); person(-14.0, 0.6, z);
+    plinth(-23.4, -2.8, z); plinth(-21.0, -2.8, z); plinth(-19.2, -0.6, z); table(-21.6, -0.4, z, 1.6, 0.8, 0.85); person(-20.2, -3.8, z);
+    for (const [a, b] of [[12, -3.4], [16, -3.6], [19.8, 2.6], [10.2, 1.0], [14.6, 5.6]]) person(a, b, z, true);   // 중정 카운터에 앉은 사람
+  }
+  // --- 2층: 서쪽 공방 작업대, 중정 채 북쪽 날개 = 한지 공방 (지통·말리는 한지)
+  { const z = Z(2);
+    for (const [a0, a1] of [[-7.2, 3.6], [-18, -7.2], [-25.2, -18]]) { const m = (a0 + a1) / 2; table(m, 2.4, z, 2.4, 0.9, 0.85); table(m, -3.0, z, 2.4, 0.9, 0.85); person(m + 0.6, 3.2, z); }
+    blk('slab', 12.0, 7.0, 13.8, 7.9, z, 0.8); blk('water', 12.1, 7.1, 13.7, 7.8, z + 0.72, 0.06); person(12.9, 6.5, z);     // 지통
+    add('boaji', pt(9.6, 8.9, z + 2.2), pt(20.4, 8.9, z + 2.2), 0.02);
+    for (let a = 9.9; a < 20.2; a += 0.7) box('hanji', pt(a, 8.9, z + 1.75), pt(a + 0.55, 8.9, z + 1.75), 0.01, 0.8);         // 말리는 한지
+    table(17.0, 6.6, z, 2.4, 0.9, 0.85); person(17.6, 6.0, z);
+  }
+  // --- 3층: 화랑 (받침대 + 백자, 북쪽 벽 족자)
+  { const z = Z(3);
+    for (const [a0, a1] of [[-7.2, 3.6], [-18, -7.2], [-25.2, -18]]) {
+      for (let a = a0 + 1.6; a < a1 - 1.0; a += 2.6) { if (!(a < -21)) plinth(a, 0.8, z); scroll(a + 0.6, 7.0, z, 0.9); }
+      person((a0 + a1) / 2 + 0.8, -1.6, z); }
+  }
+  // --- 4층: 찻집 (다탁 + 방석, 북쪽 다구 카운터)
+  { const z = Z(4);
+    blk('counter', -17.2, 6.2, -11.0, 6.8, z, 0.9);
+    for (const [a0, a1] of [[-18, -7.2], [-25.2, -18]]) for (let a = a0 + 1.8; a < a1 - 0.8; a += 2.4) for (const b of [2.2, -1.6]) {
+      if (a < -21 && b > 0) continue; table(a, b, z, 1.1, 0.7, 0.35, 'slab'); cushion(a, b - 0.75, z); cushion(a, b + 0.75, z); }
+    person(-15.6, -1.6 - 0.75, z, true); person(-13.2, 2.2 + 0.75, z, true); person(-10.8, -1.6 + 0.75, z, true);
+  }
+  // --- 5층 하늘 대청: 처마 아래 한지 등 + 카운터의 사람
+  { const z = Z(5); for (const a of [-24, -21.6, -19.2]) for (const b of [-4.5, 4.5]) add('hanji', pt(a, b, z + 2.6), pt(a, b, z + 2.2), 0.2);
+    person(-23.0, -5.4, z, true); person(-20.4, -5.4, z, true); person(-19.0, 4.6, z); }
+  return {R, B, SURF: {tile: []}, Q: [], stoneStrips: [], area: 0};
+}
