@@ -337,7 +337,9 @@ function stairGen() {
     {a0: -25.0, b0: 2.65, w: 3.0, run: 2.55, levels: [1, 4, 7, 10, 13]},
     {a0: 0.4, b0: 2.65, w: 3.0, run: 2.55, levels: [1, 4, 7, 9.75], top: 12.2}],
     lifts: [{a0: -21.7, b0: 5.1, s: 2.0, z0: 1, z1: 15.6}]}));
-  parts.push(GEN.interiors({c: TOWER.c, u: TOWER.u}));   // 2026-11-30 실사에 나온 가게 실내 (가구·칸막이·등·사람)   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
+  parts.push(GEN.interiors({c: TOWER.c, u: TOWER.u}));
+  // 2026-11-30 밤 사용자 스케치 "한옥으로": 3층 데크 위 코어 E 계단탑 = 작은 한옥 정자 (기둥·한지 창호·팔작 기와, 남쪽 데크로 문)
+  parts.push(GEN.pavilion({c: TOWER.c, u: TOWER.u, oa: 0.9, ob: 4.8, W: 5.4, D: 4.8, N: 1, FH: 2.6, z0: 9.75, OV: 1.1, base: false, openSide: 0, LIFT: 0.55, PULL: 0.35, RH: 1.7, RG: 0.5}));   // 2026-11-30 실사에 나온 가게 실내 (가구·칸막이·등·사람)   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
   // 2026-11-29 사용자: "맨 위는 지붕으로, 베란다 없어도 됨" → 서쪽 5층 단에만 정통 팔작지붕 (모두 데크 안 index_모두데크.html)
   { const L = bl.at(-1), ca = (L.c[0] - TOWER.c[0]) * TOWER.u[0] + (L.c[1] - TOWER.c[1]) * TOWER.u[1], aW = ca - L.W / 2 - 1.2, aE = ca + L.W / 2 + 0.6, ov = 2.0, HB = TOWER.D / 2 + 2.6, zb = 1 + L.N * L.FH + 0.6;
     // 2026-11-30 사용자 "여기 이상하게 된거 같은데": 이 단은 길이(a) 9 m < 깊이(b) 19.6 m 인데 팔작은 용마루를 a 방향으로 놓아 용마루 길이가 음수 → 지붕이 꺼지고 망와가 몰림.
@@ -353,7 +355,7 @@ function stairGen() {
   { const Lb = bl.length - 1, hi = bl.slice(1).map((b, k) => ({b, L: bl[k], i: k + 1})).filter(x => x.b.N > x.L.N && x.i < Lb && x.i - 1 >= EAST);
     parts.push(GEN.skyExtras({c: TOWER.c, u: TOWER.u, D: TOWER.D, bStair: SKY_B,
       hall: {a0: ab[Lb].a0, a1: ab[Lb].a1, z: 1 + (bl[Lb].N - 1) * bl[Lb].FH + 0.125},
-      wells: bl.slice(0, Lb).map((b, i) => ({a: (ab[i].a0 + ab[i].a1) / 2 + 1.2, z: b.N * b.FH + 0.75})).slice(EAST),
+      wells: [],   // 2026-11-30 밤 사용자 스케치 X: 데크 위 유리 채광 상자 없앰
       pools: hi.map(x => ({a: ab[x.i].a1 + 2.45, z: x.L.N * x.L.FH + 0.75, zTip: x.b.N * x.b.FH + 0.85}))})); }
   const G = {R: {}, B: {}, SURF: {tile: []}, Q: [], stoneStrips: [], area: 0};
   for (const p of parts) {

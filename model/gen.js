@@ -620,7 +620,8 @@ export function pavilion(o) {
   for (let k = 0; k < N; k++) {
     const z = z0 + k * FH, zt = z + FH;
     if (k > 0) box('slab', pt(-W / 2, 0, z), pt(W / 2, 0, z), D, 0.25);
-    for (const [a0, b0, a1, b1] of sides) {
+    for (const [si, [a0, b0, a1, b1]] of sides.entries()) {
+      const opn = o.open || o.openSide === si;   // 2026-11-30: 계단탑 남쪽 문
       box('changbang', pt(a0, b0, zt - 0.45), pt(a1, b1, zt - 0.45), 0.22, 0.3);
       box('jangyeo', pt(a0, b0, zt), pt(a1, b1, zt), 0.14, 0.22);
       const n = nb(Math.hypot(a1 - a0, b1 - b0));
@@ -628,9 +629,9 @@ export function pavilion(o) {
         const f = (j + 0.5) / n, m = [a0 + (a1 - a0) * f, b0 + (b1 - b0) * f], hl = [(a1 - a0) / (2 * n) * 0.9, (b1 - b0) / (2 * n) * 0.9];
         const P0 = z2 => pt(m[0] - hl[0], m[1] - hl[1], z2), P1 = z2 => pt(m[0] + hl[0], m[1] + hl[1], z2);
         box('inbang', P0(z + 0.15), P1(z + 0.15), 0.16, 0.22);
-        if (!o.open) box('hanji', P0((z + 0.4 + zt - 0.7) / 2), P1((z + 0.4 + zt - 0.7) / 2), 0.05, zt - 0.7 - z - 0.4);   // open: 누마루·대문처럼 열린 칸
-        if (!o.open) for (let q = 1; q < 6; q++) { const g = q / 6; add('sal', pt(m[0] + hl[0] * (2 * g - 1), m[1] + hl[1] * (2 * g - 1), z + 0.4), pt(m[0] + hl[0] * (2 * g - 1), m[1] + hl[1] * (2 * g - 1), zt - 0.7), 0.03); }
-        if (!o.open) for (let q = 1; q < 5; q++) { const zz = z + 0.4 + (zt - 1.1 - z) * q / 5; add('sal', P0(zz), P1(zz), 0.025); }
+        if (!opn) box('hanji', P0((z + 0.4 + zt - 0.7) / 2), P1((z + 0.4 + zt - 0.7) / 2), 0.05, zt - 0.7 - z - 0.4);   // open: 누마루·대문처럼 열린 칸
+        if (!opn) for (let q = 1; q < 6; q++) { const g = q / 6; add('sal', pt(m[0] + hl[0] * (2 * g - 1), m[1] + hl[1] * (2 * g - 1), z + 0.4), pt(m[0] + hl[0] * (2 * g - 1), m[1] + hl[1] * (2 * g - 1), zt - 0.7), 0.03); }
+        if (!opn) for (let q = 1; q < 5; q++) { const zz = z + 0.4 + (zt - 1.1 - z) * q / 5; add('sal', P0(zz), P1(zz), 0.025); }
       }
     }
   }
@@ -1687,7 +1688,7 @@ export function interiors(o) {
     if (k < 5) lamp(-20.7, 3.6, z);
   }
   // ---- 코어 E (1→3층 + 3층 데크 위 계단탑): RC 둘레 + 화장실 | 계단, 동쪽 벽 문 (중정 채 1·2층)
-  for (const [z, h, roof] of [[Z(1), CH, 0], [Z(2), CH, 0], [Z(3), CH, 0], [9.75, 2.45, 1]]) {
+  for (const [z, h, roof] of [[Z(1), CH, 0], [Z(2), CH, 0], [Z(3), CH, 0]]) {   // 데크 위 계단탑은 한옥 정자 (index.html)
     wallGaps('stone', [E_.a0, E_.b0], [E_.a1, E_.b0], roof ? [[2.4, 5.2]] : [[0.3, 1.5], [2.4, 5.2]], z, h, 0.2);
     wall('stone', [E_.a0, E_.b0], [E_.a0, E_.b1], z, h); wall('stone', [E_.a0, E_.b1], [E_.a1, E_.b1], z, h);
     wallGaps('stone', [E_.a1, E_.b0], [E_.a1, E_.b1], z < 7 ? [[0.8, 2.2]] : [], z, h, 0.2);
@@ -1696,7 +1697,6 @@ export function interiors(o) {
       for (const b of [3.6, 6.0]) { blk('counter', -1.6, b - 0.25, -1.1, b + 0.25, z, 0.42); blk('makse', -0.6, b - 0.2, -0.1, b + 0.2, z, 0.85); }
     }
   }
-  blk('slab', E_.a0 - 0.2, E_.b0 - 0.2, E_.a1 + 0.2, E_.b1 + 0.2, 12.2, 0.2);   // 코어 E 계단탑 지붕 (3층 데크 위)
   // ---- 가게 사이 벽 (1·2층: 단 경계 a −18, −7.2)
   for (const k of [1, 2]) { const z = Z(k), bS = k === 1 ? -5.0 : -7.2;
     wall('wall', [-18.0, bS], [-18.0, W_.b0], z, CH, 0.12); wall('wall', [-7.2, bS], [-7.2, 7.2], z, CH, 0.12); }
