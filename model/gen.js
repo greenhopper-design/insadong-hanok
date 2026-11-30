@@ -1602,3 +1602,37 @@ export function courtHouse(o) {
   const area = P => Math.abs(P.reduce((s, p, i) => s + p[0] * P[(i + 1) % 4][1] - P[(i + 1) % 4][0] * p[1], 0)) / 2;
   return {R, B, SURF, Q: [], stoneStrips: [], area: area(eO) - area(eI), top: zR + 0.55, courtArea: area(inner), ringArea: area(outer) - area(inner)};
 }
+
+// ================= 계단실·승강기 (2026-11-30 사용자 "도면집 다 업데이트해줘, 너무 어정쩡한데" → 평면에 동선이 없던 것 보완)
+//   꺾인 계단(한 층 = 두 비행 + 참), 디딤판·옆판·난간, 필요하면 RC 계단실 벽과 승강기 샤프트. TOWER 틀 (a 동, b 북) m.
+//   o = {c, u, stairs: [{a0, b0, w, run, levels: [z...], walls, top}], lifts: [{a0, b0, s, z0, z1}]}
+export function cores(o) {
+  const R = {}, B = {};
+  const add = (t, a, b, r) => (R[t] ||= []).push([a, b, r]);
+  const box = (t, a, b, w, h) => (B[t] ||= []).push([a, b, w, h]);
+  const {c, u} = o, v = [-u[1], u[0]], pt = (a, b, z) => [c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b, z];
+  for (const s of o.stairs || []) {
+    const half = s.w / 2, L = 1.2, T = 0.28;
+    for (let i = 0; i + 1 < s.levels.length; i++) {
+      const z0 = s.levels[i], z1 = s.levels[i + 1], zm = (z0 + z1) / 2, n = Math.max(2, Math.round((zm - z0) / 0.17)), r = (zm - z0) / n, run = n * T;
+      for (const [k, za, dir, ac] of [[0, z0, 1, s.a0 + half / 2], [1, zm, -1, s.a0 + half * 1.5]]) {
+        const bs = dir > 0 ? s.b0 : s.b0 + run;
+        for (let j = 1; j <= n; j++) { const bj = bs + dir * (j - 0.5) * T; box('boaji', pt(ac - half / 2 + 0.05, bj, za + j * r - 0.03), pt(ac + half / 2 - 0.05, bj, za + j * r - 0.03), T, 0.06); }
+        box('beam', pt(ac, bs, za), pt(ac, bs + dir * run, za + n * r), 0.08, 0.3);                     // 가운데 옆판
+        for (const e of [-1, 1]) { const ae = ac + e * (half / 2 - 0.05); add('rail', pt(ae, bs, za + 0.9), pt(ae, bs + dir * run, za + n * r + 0.9), 0.025); }
+      }
+      box('slab', pt(s.a0, s.b0 + run + L / 2, zm - 0.1), pt(s.a0 + s.w, s.b0 + run + L / 2, zm - 0.1), L, 0.2);   // 참
+    }
+    if (s.walls) {                                                                                         // RC 계단실 벽 (남쪽은 출입으로 열림)
+      const zt = s.top ?? s.levels.at(-1) + 2.4, bmax = s.b0 + s.run + 1.4, zb = s.levels[0];
+      for (const [p, q] of [[[s.a0 - 0.1, s.b0 - 0.2], [s.a0 - 0.1, bmax]], [[s.a0 - 0.1, bmax], [s.a0 + s.w + 0.1, bmax]], [[s.a0 + s.w + 0.1, bmax], [s.a0 + s.w + 0.1, s.b0 - 0.2]]])
+        box('stone', pt(p[0], p[1], (zb + zt) / 2), pt(q[0], q[1], (zb + zt) / 2), 0.2, zt - zb);
+      if (s.top) box('slab', pt(s.a0 - 0.2, (s.b0 + bmax) / 2 - 0.1, zt + 0.1), pt(s.a0 + s.w + 0.2, (s.b0 + bmax) / 2 - 0.1, zt + 0.1), bmax - s.b0 + 0.4, 0.2);   // 계단실 지붕 (데크 위로 나오는 경우)
+    }
+  }
+  for (const l of o.lifts || []) {                                                                       // 승강기 샤프트 2 m 각
+    for (const [p, q] of [[[l.a0, l.b0], [l.a0 + l.s, l.b0]], [[l.a0 + l.s, l.b0], [l.a0 + l.s, l.b0 + l.s]], [[l.a0 + l.s, l.b0 + l.s], [l.a0, l.b0 + l.s]], [[l.a0, l.b0 + l.s], [l.a0, l.b0]]])
+      box('stone', pt(p[0], p[1], (l.z0 + l.z1) / 2), pt(q[0], q[1], (l.z0 + l.z1) / 2), 0.2, l.z1 - l.z0);
+  }
+  return {R, B, SURF: {tile: []}, Q: [], stoneStrips: [], area: 0};
+}

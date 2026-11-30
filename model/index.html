@@ -330,7 +330,13 @@ function stairGen() {
   const parts = bl.map((b, i) => i < EAST ? null : i === bl.length - 1
     ? GEN.tower({...b, sw: 0, noRoof: true, eaveMax: b.N * b.FH + 0.5, openTop: true, glassGF: true})   // 맨 위 단: 데크 없이 지붕, 맨 위층은 벽 없는 '하늘 대청'
     : GEN.tower({...b, sw: 0, deck: true, glassGF: true, cutR: i > EAST && b.N > bl[i - 1].N ? SKY_B : null})).filter(Boolean);
-  parts.push(GEN.courtHouse({c: TOWER.c, u: TOWER.u, ...COURT, FH: TOWER.FH, N: 2, wallW: 3}));   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
+  parts.push(GEN.courtHouse({c: TOWER.c, u: TOWER.u, ...COURT, FH: TOWER.FH, N: 2, wallW: 3}));
+  // 2026-11-30 도면집 보완: 계단실·승강기 — A: 서쪽 5층 단 코어(1층 → 5층 하늘 대청) + 승강기, B: 중정 채 서쪽 날개 계단(1 → 2층), C: 3층 단 동쪽 계단실(1층 → 3층 데크, 하늘 골목 시작)
+  parts.push(GEN.cores({c: TOWER.c, u: TOWER.u, stairs: [
+    {a0: -24.9, b0: 0.6, w: 3.0, run: 2.55, levels: [1, 4, 7, 10, 13], walls: true, top: 13},
+    {a0: 4.0, b0: 4.9, w: 3.0, run: 2.55, levels: [1, 4]},
+    {a0: 0.2, b0: -4.8, w: 3.0, run: 2.55, levels: [1, 4, 7, 9.75], walls: true, top: 12.2}],
+    lifts: [{a0: -21.4, b0: 3.2, s: 2.0, z0: 1, z1: 15.6}]}));   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
   // 2026-11-29 사용자: "맨 위는 지붕으로, 베란다 없어도 됨" → 서쪽 5층 단에만 정통 팔작지붕 (모두 데크 안 index_모두데크.html)
   { const L = bl.at(-1), ca = (L.c[0] - TOWER.c[0]) * TOWER.u[0] + (L.c[1] - TOWER.c[1]) * TOWER.u[1], aW = ca - L.W / 2 - 1.2, aE = ca + L.W / 2 + 0.6, ov = 2.0, HB = TOWER.D / 2 + 2.6, zb = 1 + L.N * L.FH + 0.6;
     // 2026-11-30 사용자 "여기 이상하게 된거 같은데": 이 단은 길이(a) 9 m < 깊이(b) 19.6 m 인데 팔작은 용마루를 a 방향으로 놓아 용마루 길이가 음수 → 지붕이 꺼지고 망와가 몰림.
