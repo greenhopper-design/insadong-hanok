@@ -335,7 +335,8 @@ function stairGen() {
   // 2026-11-30 밤 코어 재설계 (이전 A·B·C 세 계단안 index_코어재설계전.html): 코어 W (5층 단 북쪽, 계단+승강기+화장실, 1→5층) · 코어 E (3층 단 북동, 계단+화장실, 1→3층+3층 데크, 중정 채와 문). 벽·화장실은 GEN.interiors
   parts.push(GEN.cores({c: TOWER.c, u: TOWER.u, stairs: [
     {a0: -25.0, b0: 2.65, w: 3.0, run: 2.55, levels: [1, 4, 7, 10, 13]},
-    {a0: 0.4, b0: 2.65, w: 3.0, run: 2.55, levels: [1, 4, 7, 9.75], top: 12.2}],
+    {a0: 0.4, b0: 2.65, w: 3.0, run: 2.55, levels: [1, 4, 7, 9.75], top: 12.2},
+    {a0: 22.2, b0: 6.45, w: 3.0, run: 2.55, levels: [1, 4]}],   // 2026-11-30 밤 동선 검토: 코어 C (중정 채 북동, 1→2층)
     lifts: [{a0: -21.7, b0: 5.1, s: 2.0, z0: 1, z1: 15.6}]}));
   parts.push(GEN.interiors({c: TOWER.c, u: TOWER.u}));
   // 2026-11-30 밤 사용자 스케치 "한옥으로": 3층 데크 위 코어 E 계단탑 = 작은 한옥 정자 (기둥·한지 창호·팔작 기와, 남쪽 데크로 문)
@@ -362,6 +363,12 @@ function stairGen() {
     for (const k of ['R', 'B']) for (const [t, l] of Object.entries(p[k])) (G[k][t] ||= []).push(...l);
     for (const [k, l] of Object.entries(p.SURF)) (G.SURF[k] ||= []).push(...l);   // 2026-11-30 중정 채 기단(stone)도 합침 G.Q.push(...p.Q); G.stoneStrips.push(...p.stoneStrips); G.area += p.area;
   }
+  // 2026-11-30 밤 동선 검토: 문 자리(GEN.OPENINGS)의 유리·한지 외벽 상자를 지움 (축 가운데가 사각형 안, 높이 겹침)
+  { const loc = p => { const dx = p[0] - TOWER.c[0], dy = p[1] - TOWER.c[1]; return [dx * TOWER.u[0] + dy * TOWER.u[1], -dx * TOWER.u[1] + dy * TOWER.u[0]]; };
+    for (const k of ['glass', 'hanji']) if (G.B[k]) G.B[k] = G.B[k].filter(([a, b, w, h]) => { const m = loc([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), z = (a[2] + b[2]) / 2;
+      return !GEN.OPENINGS.some(o => m[0] > o.a0 && m[0] < o.a1 && m[1] > o.b0 && m[1] < o.b1 && z > o.z0 && z < o.z1); });
+    for (const k of ['sal', 'inbang']) if (G[k === 'sal' ? 'R' : 'B'][k]) G[k === 'sal' ? 'R' : 'B'][k] = G[k === 'sal' ? 'R' : 'B'][k].filter(e => { const a = e[0], b = e[1], m = loc([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), z = (a[2] + b[2]) / 2;
+      return !GEN.OPENINGS.some(o => m[0] > o.a0 && m[0] < o.a1 && m[1] > o.b0 && m[1] < o.b1 && z > o.z0 + 0.3 && z < o.z1); }); }
   G.area = (TOWER.W * (bl.length - EAST) / bl.length + 2 * TOWER.OV) * (TOWER.D + 2 * TOWER.OV) + GEN.courtHouse({c: TOWER.c, u: TOWER.u, ...COURT}).area;   // 서쪽 단(처마 포함, 근사) + 중정 채(처마 포함)
   return G;
 }
