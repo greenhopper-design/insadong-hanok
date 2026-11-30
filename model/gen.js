@@ -1637,64 +1637,123 @@ export function cores(o) {
   return {R, B, SURF: {tile: []}, Q: [], stoneStrips: [], area: 0};
 }
 
-// ================= 실내 (2026-11-30 사용자 "그전에 뽑은 실사를 3D에 반영해야지") — 드리미나·GPT 실사에 나온 가게 실내를 모델에 넣음
-//   서쪽 세 단: 3층 단 a −7.2~3.6 (N3) · 4층 단 −18~−7.2 (N4) · 5층 단 −25.2~−18 (N5), b −7.2~7.2, 1층 남쪽 회랑 b < −5.0. 중정 채 북쪽 날개 b 4.4~10, a 9~21.
-//   1층 가게(필방·표구 / 고서점 / 전시) · 2층 공방 + 중정 채 한지 공방 · 3층 화랑 · 4층 찻집 · 5층 하늘 대청 등. TOWER 틀 (a 동, b 북) m, z = GL 기준.
+// ================= 실내·코어 방 (2026-11-30 밤 사용자 "코어나 방 개념 싹 다 고쳐" → 다시 짬)
+//   컨셉 "사라지는 전통 가게를 한 층씩 쌓음": 1층 길가 가게 · 2층 만드는 층(공방) · 3층 보는 층(화랑) · 4층 쉬는 층(찻집) · 5층 하늘 대청.
+//   코어 2개 (직통계단 2, 약 25 m 떨어짐): 서쪽 주 코어 W (5층 단 북쪽 a −25.2~−18, b 2.4~7.2: 계단·승강기·화장실, 1→5층),
+//   동쪽 코어 E (3층 단 북동 a −1.8~3.6, b 2.4~7.2: 계단·화장실, 1→3층 + 3층 데크, 동쪽 벽 문으로 중정 채 1·2층과 이어짐).
+//   서쪽 세 단: 3층 단 a −7.2~3.6 · 4층 단 −18~−7.2 · 5층 단 −25.2~−18, b −7.2~7.2, 1층 남쪽 회랑 b < −5.0 (가게 앞).
+export const CORE_W = {a0: -25.2, a1: -18.0, b0: 2.4, b1: 7.2}, CORE_E = {a0: -1.8, a1: 3.6, b0: 2.4, b1: 7.2};
 export function interiors(o) {
   const R = {}, B = {};
   const add = (t, a, b, r) => (R[t] ||= []).push([a, b, r]);
   const box = (t, a, b, w, h) => (B[t] ||= []).push([a, b, w, h]);
   const {c, u} = o, v = [-u[1], u[0]], pt = (a, b, z) => [c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b, z];
-  const blk = (t, a0, b0, a1, b1, z, h) => box(t, pt(a0, (b0 + b1) / 2, z + h / 2), pt(a1, (b0 + b1) / 2, z + h / 2), b1 - b0, h);   // a 방향 상자 (바닥 z 에서 높이 h)
+  const blk = (t, a0, b0, a1, b1, z, h) => box(t, pt(a0, (b0 + b1) / 2, z + h / 2), pt(a1, (b0 + b1) / 2, z + h / 2), b1 - b0, h);
+  const wall = (t, p, q, z, h, th = 0.2) => box(t, pt(p[0], p[1], z + h / 2), pt(q[0], q[1], z + h / 2), th, h);
+  const wallGaps = (t, p, q, gaps, z, h, th) => {   // p→q 직선 벽에 [시작, 끝] (p 에서 거리) 문 구멍
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]), at = d => [p[0] + (q[0] - p[0]) * d / L, p[1] + (q[1] - p[1]) * d / L];
+    let s = 0;
+    for (const [g0, g1] of [...gaps].sort((x, y) => x[0] - y[0])) { if (g0 > s + 0.05) wall(t, at(s), at(g0), z, h, th); s = g1; }
+    if (L > s + 0.05) wall(t, at(s), q, z, h, th);
+  };
   const table = (a, b, z, la, lb, h, t = 'slab') => { blk(t, a - la / 2, b - lb / 2, a + la / 2, b + lb / 2, z + h - 0.05, 0.05);
     for (const [ea, eb] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) add(t, pt(a + ea * (la / 2 - 0.06), b + eb * (lb / 2 - 0.06), z), pt(a + ea * (la / 2 - 0.06), b + eb * (lb / 2 - 0.06), z + h - 0.05), 0.03); };
-  const lamp = (a, b, z) => { add('counter', pt(a, b, z + 3.0 - 0.3), pt(a, b, z + 2.35), 0.008); add('hanji', pt(a, b, z + 2.35), pt(a, b, z + 1.95), 0.22); };
+  const lamp = (a, b, z) => { add('counter', pt(a, b, z + 2.7), pt(a, b, z + 2.35), 0.008); add('hanji', pt(a, b, z + 2.35), pt(a, b, z + 1.95), 0.22); };
   const person = (a, b, z, sit = false) => { const h = sit ? 0.75 : 1.2, z0 = z + (sit ? 0.45 : 0);
     add('figure', pt(a, b, z0), pt(a, b, z0 + h), 0.17); add('figure', pt(a, b, z0 + h + 0.08), pt(a, b, z0 + h + 0.3), 0.1); };
-  const shelf = (a0, a1, b, z, h = 2.0) => { blk('meoreum', a0, b - 0.02, a1, b + 0.02, z, h);            // 등판
-    for (let k = 0; k <= 4; k++) blk('slab', a0, b - 0.18, a1, b + 0.18, z + k * h / 4.4, 0.03);              // 선반
-    for (let k = 0; k < 4; k++) for (let x = a0 + 0.1; x < a1 - 0.1; x += 0.09) blk(['boaji', 'cushion', 'ink', 'makse'][(((k + Math.round(x * 7)) % 4) + 4) % 4], x, b - 0.12, x + 0.06, b + 0.1, z + k * h / 4.4 + 0.03, 0.28 + Math.abs((x * 13) % 0.1));   // 음수 a 에서도 0~3   // 책·두루마리
+  const shelfA = (a0, a1, b, z, h = 2.0) => {   // a 방향 책장·진열장
+    blk('meoreum', a0, b - 0.02, a1, b + 0.02, z, h);
+    for (let k = 0; k <= 4; k++) blk('slab', a0, b - 0.18, a1, b + 0.18, z + k * h / 4.4, 0.03);
+    for (let k = 0; k < 4; k++) for (let x = a0 + 0.1; x < a1 - 0.1; x += 0.09)
+      blk(['boaji', 'cushion', 'ink', 'makse'][(((k + Math.round(x * 7)) % 4) + 4) % 4], x, b - 0.12, x + 0.06, b + 0.1, z + k * h / 4.4 + 0.03, 0.28 + Math.abs((x * 13) % 0.1));
   };
   const plinth = (a, b, z) => { blk('counter', a - 0.3, b - 0.3, a + 0.3, b + 0.3, z, 0.95); add('makse', pt(a, b, z + 0.95), pt(a, b, z + 1.3), 0.13); };
-  const scroll = (a, b, z, wa = 0.8, wall = 1) => { blk('ink', a - wa / 2 - 0.04, b - 0.015, a + wa / 2 + 0.04, b + 0.015, z + 0.85, 1.45); blk('wall', a - wa / 2, b - wall * 0.02 - 0.015, a + wa / 2, b - wall * 0.02 + 0.015, z + 0.95, 1.25); };
-  const screen = (a, b0, b1, z, h = 2.3) => box('hanji', pt(a, b0, z + h / 2), pt(a, b1, z + h / 2), 0.06, h);   // 가게 사이 한지 칸막이 (b 방향)
+  const scrollB = (a, b, z, wa = 0.8, s = -1) => {   // b 벽 앞 족자 (s = 벽에서 나오는 쪽 부호)
+    blk('ink', a - wa / 2 - 0.04, Math.min(b + s * 0.13, b + s * 0.11), a + wa / 2 + 0.04, Math.max(b + s * 0.13, b + s * 0.11), z + 0.85, 1.45);
+    blk('wall', a - wa / 2, Math.min(b + s * 0.15, b + s * 0.13), a + wa / 2, Math.max(b + s * 0.15, b + s * 0.13), z + 0.95, 1.25); };
   const cushion = (a, b, z) => blk('cushion', a - 0.25, b - 0.25, a + 0.25, b + 0.25, z, 0.08);
-  const Z = k => 1 + 3 * (k - 1);
-  // --- 가게 사이 칸막이 (1·2층), 서쪽 단 등
-  for (const k of [1, 2]) { const z = Z(k); for (const a of [-7.2, -18.0]) { screen(a, k === 1 ? -5.0 : -7.0, -1.2, z); screen(a, 1.2, 7.0, z); } }
-  for (const k of [1, 2, 3, 4]) for (const [a0, a1, N] of [[-7.2, 3.6, 3], [-18, -7.2, 4], [-25.2, -18, 5]]) if (k <= N) {
-    const z = Z(k); for (let a = a0 + 1.8; a < a1; a += 3.6) for (const b of [-3.6, 0, 3.6]) if (!(a < -21 && b > 0) && !(a > 0 && b < -0.5)) lamp(a, b, z); }   // 계단실 A·C 피함
-  // --- 1층: 3층 단 = 필방·표구, 4층 단 = 고서점, 5층 단 = 전시·가게
-  { const z = Z(1);
-    shelf(-6.6, -0.6, 6.7, z); table(-4.6, 1.6, z, 2.0, 0.9, 0.85); table(-2.0, -2.2, z, 1.6, 0.8, 0.85);   // 붓·먹·종이 진열대
-    for (const a of [-6.0, -4.8, -3.6]) scroll(a, -1.0, z, 0.55); person(-4.0, 0.4, z); person(-1.2, 2.6, z);
-    shelf(-17.4, -7.8, 6.7, z); for (const b of [2.4, -1.2]) shelf(-16.4, -11.6, b, z, 1.8); table(-9.6, 0.4, z, 1.8, 0.9, 0.8); person(-10.6, -2.6, z); person(-14.0, 0.6, z);
-    plinth(-23.4, -2.8, z); plinth(-21.0, -2.8, z); plinth(-19.2, -0.6, z); table(-21.6, -0.4, z, 1.6, 0.8, 0.85); person(-20.2, -3.8, z);
-    for (const [a, b] of [[12, -3.4], [16, -3.6], [19.8, 2.6], [10.2, 1.0], [14.6, 5.6]]) person(a, b, z, true);   // 중정 카운터에 앉은 사람
+  const till = (a0, a1, b, z) => { blk('counter', a0, b - 0.3, a1, b + 0.3, z, 0.95); blk('slab', a0 - 0.02, b - 0.33, a1 + 0.02, b + 0.33, z + 0.95, 0.05); };   // 계산대
+  const Z = k => 1 + 3 * (k - 1), CH = 2.75;   // 층 바닥, 벽 높이 (보 밑)
+  const W_ = CORE_W, E_ = CORE_E;
+  // ---- 코어 W (1→5층): RC 둘레 + 계단 | 승강기 홀 | 화장실 둘
+  for (let k = 1; k <= 5; k++) {
+    const z = Z(k), h = k < 5 ? CH : 2.6;
+    wallGaps('stone', [W_.a0, W_.b0], [W_.a1, W_.b0], [[0.6, 3.0], [4.0, 5.4]], z, h, 0.2);      // 남쪽: 계단 입구 · 승강기 홀 입구
+    wall('stone', [W_.a0, W_.b0], [W_.a0, W_.b1], z, h); wall('stone', [W_.a0, W_.b1], [W_.a1, W_.b1], z, h); wall('stone', [W_.a1, W_.b0], [W_.a1, W_.b1], z, h);
+    wall('stone', [-21.9, W_.b0], [-21.9, W_.b1], z, h, 0.15);                                     // 계단 | 홀
+    wallGaps('wall', [-19.6, W_.b0], [-19.6, W_.b1], [[0.2, 1.1], [2.6, 3.5]], z, h, 0.12);         // 홀 | 화장실 (문 둘)
+    wall('wall', [-19.6, 4.8], [-18.0, 4.8], z, h, 0.1);                                            // 화장실 남·여
+    for (const b of [3.6, 6.0]) { blk('counter', -18.7, b - 0.25, -18.2, b + 0.25, z, 0.42); blk('makse', -19.4, b - 0.7, -18.9, b - 0.3, z, 0.85); }   // 변기·세면대
+    if (k < 5) lamp(-20.7, 3.6, z);
   }
-  // --- 2층: 서쪽 공방 작업대, 중정 채 북쪽 날개 = 한지 공방 (지통·말리는 한지)
+  // ---- 코어 E (1→3층 + 3층 데크 위 계단탑): RC 둘레 + 화장실 | 계단, 동쪽 벽 문 (중정 채 1·2층)
+  for (const [z, h, roof] of [[Z(1), CH, 0], [Z(2), CH, 0], [Z(3), CH, 0], [9.75, 2.45, 1]]) {
+    wallGaps('stone', [E_.a0, E_.b0], [E_.a1, E_.b0], roof ? [[2.4, 5.2]] : [[0.3, 1.5], [2.4, 5.2]], z, h, 0.2);
+    wall('stone', [E_.a0, E_.b0], [E_.a0, E_.b1], z, h); wall('stone', [E_.a0, E_.b1], [E_.a1, E_.b1], z, h);
+    wallGaps('stone', [E_.a1, E_.b0], [E_.a1, E_.b1], z < 7 ? [[0.8, 2.2]] : [], z, h, 0.2);
+    if (!roof) {
+      wall('stone', [0.2, E_.b0], [0.2, E_.b1], z, h, 0.15); wall('wall', [-1.8, 4.8], [0.2, 4.8], z, h, 0.1);
+      for (const b of [3.6, 6.0]) { blk('counter', -1.6, b - 0.25, -1.1, b + 0.25, z, 0.42); blk('makse', -0.6, b - 0.2, -0.1, b + 0.2, z, 0.85); }
+    }
+  }
+  blk('slab', E_.a0 - 0.2, E_.b0 - 0.2, E_.a1 + 0.2, E_.b1 + 0.2, 12.2, 0.2);   // 코어 E 계단탑 지붕 (3층 데크 위)
+  // ---- 가게 사이 벽 (1·2층: 단 경계 a −18, −7.2)
+  for (const k of [1, 2]) { const z = Z(k), bS = k === 1 ? -5.0 : -7.2;
+    wall('wall', [-18.0, bS], [-18.0, W_.b0], z, CH, 0.12); wall('wall', [-7.2, bS], [-7.2, 7.2], z, CH, 0.12); }
+  // ---- 중정 채 날개 사이 벽 (1·2층): 서쪽 날개(찻집) | 남쪽(도자 공방·갤러리 회랑) | 동쪽(입구 홀·전시실) | 북쪽(한지 가게·한지 공방), 문 1.4 m
+  for (const k of [1, 2]) { const z = Z(k);
+    wallGaps('wall', [9.0, -7.2], [9.0, -2.2], [[1.8, 3.2]], z, CH, 0.12); wallGaps('wall', [21.0, -7.2], [21.0, -2.2], [[1.8, 3.2]], z, CH, 0.12);
+    wallGaps('wall', [21.0, 4.4], [21.0, 12.4], [[0.6, 2.0]], z, CH, 0.12); wallGaps('wall', [9.0, 4.4], [9.0, 9.6], [[0.6, 2.0]], z, CH, 0.12); }
+  // ---- 1층 길가 가게 (남쪽 회랑 쪽이 가게 앞, 계산대는 입구 옆)
+  { const z = Z(1);
+    // 표구사 (5층 단, b −5~2.4): 큰 표구 작업대 + 칸막이에 건 족자
+    table(-21.6, -1.0, z, 2.6, 1.3, 0.85);
+    for (const b of [-3.6, -2.2, -0.8, 0.6]) blk('ink', -18.2, b - 0.35, -18.14, b + 0.35, z + 0.85, 1.45);
+    till(-20.0, -18.6, -4.1, z); person(-21.2, -2.2, z); person(-19.3, -3.4, z);
+    // 고서점 (4층 단): 북쪽 벽 책장 + 책장 두 줄 + 열람 탁자
+    shelfA(-17.6, -7.6, 6.9, z); shelfA(-16.8, -11.8, 3.0, z, 1.8); shelfA(-16.8, -11.8, 0.2, z, 1.8);
+    table(-9.4, 1.4, z, 1.8, 0.9, 0.8); till(-9.6, -8.0, -4.1, z);
+    person(-14.0, 1.6, z); person(-9.4, 2.3, z, true); person(-12.6, -2.6, z);
+    // 필방·문방 (3층 단, 코어 E 남쪽)
+    shelfA(-6.8, -2.2, 6.9, z, 1.8); table(-4.8, 0.6, z, 2.0, 0.9, 0.85); table(-1.0, -1.0, z, 2.2, 0.9, 0.85); table(2.2, 0.6, z, 1.6, 0.8, 0.85);
+    till(1.0, 2.6, -4.1, z); person(-4.0, -0.4, z); person(0.4, 0.2, z);
+    for (const [a, b] of [[12, -3.4], [16, -3.6], [19.8, 2.6], [10.2, 1.0], [14.6, 5.6]]) person(a, b, z, true);   // 중정 채 카운터
+  }
+  // ---- 2층 만드는 층
   { const z = Z(2);
-    for (const [a0, a1] of [[-7.2, 3.6], [-18, -7.2], [-25.2, -18]]) { const m = (a0 + a1) / 2; table(m, 2.4, z, 2.4, 0.9, 0.85); table(m, -3.0, z, 2.4, 0.9, 0.85); person(m + 0.6, 3.2, z); }
-    blk('slab', 12.0, 7.0, 13.8, 7.9, z, 0.8); blk('water', 12.1, 7.1, 13.7, 7.8, z + 0.72, 0.06); person(12.9, 6.5, z);     // 지통
+    table(-21.6, -2.4, z, 3.0, 1.4, 0.85); for (const b of [-6.0, -4.6]) blk('hanji', -24.9, b - 0.5, -24.85, b + 0.5, z + 0.6, 1.4); person(-21.0, -3.6, z);   // 표구 작업실
+    for (const b of [3.8, 0.4, -3.0]) table(-12.6, b, z, 3.6, 0.9, 0.78);
+    shelfA(-17.6, -13.8, 6.9, z, 1.8); person(-12.0, 1.2, z, true); person(-13.4, -2.2, z, true);   // 붓·먹 공방
+    for (const [a, b] of [[-4.6, -3.0], [-1.0, -3.0], [-4.6, 0.6]]) table(a, b, z, 2.0, 1.0, 0.85);
+    shelfA(-6.8, -2.2, 6.9, z, 1.8); person(-4.0, -2.2, z); person(-0.4, -2.2, z);   // 전각·서각 공방
+    blk('slab', 12.0, 7.0, 13.8, 7.9, z, 0.8); blk('water', 12.1, 7.1, 13.7, 7.8, z + 0.72, 0.06); person(12.9, 6.5, z);   // 중정 채 한지 공방: 지통
     add('boaji', pt(9.6, 8.9, z + 2.2), pt(20.4, 8.9, z + 2.2), 0.02);
-    for (let a = 9.9; a < 20.2; a += 0.7) box('hanji', pt(a, 8.9, z + 1.75), pt(a + 0.55, 8.9, z + 1.75), 0.01, 0.8);         // 말리는 한지
+    for (let a = 9.9; a < 20.2; a += 0.7) box('hanji', pt(a, 8.9, z + 1.75), pt(a + 0.55, 8.9, z + 1.75), 0.01, 0.8);
     table(17.0, 6.6, z, 2.4, 0.9, 0.85); person(17.6, 6.0, z);
   }
-  // --- 3층: 화랑 (받침대 + 백자, 북쪽 벽 족자)
+  // ---- 3층 보는 층: 세 단을 튼 화랑, 코어 남쪽 벽과 북쪽 벽에 족자
   { const z = Z(3);
-    for (const [a0, a1] of [[-7.2, 3.6], [-18, -7.2], [-25.2, -18]]) {
-      for (let a = a0 + 1.6; a < a1 - 1.0; a += 2.6) { if (!(a < -21)) plinth(a, 0.8, z); scroll(a + 0.6, 7.0, z, 0.9); }
-      person((a0 + a1) / 2 + 0.8, -1.6, z); }
-  }
-  // --- 4층: 찻집 (다탁 + 방석, 북쪽 다구 카운터)
+    for (let a = -24.0; a <= 2.4; a += 2.7) plinth(a, -1.6, z);
+    for (let a = -16.8; a <= -8.4; a += 2.8) plinth(a, 2.0, z);
+    for (const a of [-24.4, -23.0, -21.2, -19.6]) scrollB(a, W_.b0, z, 0.8, -1);
+    for (const a of [-1.2, 1.0, 2.8]) scrollB(a, E_.b0, z, 0.8, -1);
+    for (let a = -17.2; a <= -8.0; a += 2.3) scrollB(a, 7.2, z, 0.9, -1);
+    person(-12.6, -0.4, z); person(-3.6, 0.2, z); person(-21.0, 0.6, z); }
+  // ---- 4층 쉬는 층: 찻집 (5층 단 코어 남쪽 + 4층 단), 다구 카운터
   { const z = Z(4);
-    blk('counter', -17.2, 6.2, -11.0, 6.8, z, 0.9);
-    for (const [a0, a1] of [[-18, -7.2], [-25.2, -18]]) for (let a = a0 + 1.8; a < a1 - 0.8; a += 2.4) for (const b of [2.2, -1.6]) {
-      if (a < -21 && b > 0) continue; table(a, b, z, 1.1, 0.7, 0.35, 'slab'); cushion(a, b - 0.75, z); cushion(a, b + 0.75, z); }
-    person(-15.6, -1.6 - 0.75, z, true); person(-13.2, 2.2 + 0.75, z, true); person(-10.8, -1.6 + 0.75, z, true);
+    blk('counter', -17.2, 6.4, -11.0, 7.0, z, 0.9);
+    for (const [a0, a1, bs] of [[-18, -7.2, [3.0, -0.4, -3.8]], [-25.2, -18, [0.6, -3.0]]]) for (let a = a0 + 1.8; a < a1 - 0.8; a += 2.4) for (const b of bs) {
+      table(a, b, z, 1.1, 0.7, 0.35); cushion(a, b - 0.75, z); cushion(a, b + 0.75, z); }
+    person(-15.6, -0.4 - 0.75, z, true); person(-13.2, 3.0 + 0.75, z, true); person(-10.8, -3.8 + 0.75, z, true); person(-21.6, 0.6 - 0.75, z, true); }
+  // ---- 5층 하늘 대청
+  { const z = Z(5);
+    for (const a of [-24, -21.6, -19.2]) for (const b of [-4.5, 0]) add('hanji', pt(a, b, z + 2.6), pt(a, b, z + 2.2), 0.2);
+    person(-23.0, -5.4, z, true); person(-20.4, -5.4, z, true); person(-19.4, -1.0, z); }
+  // ---- 천장 한지 등 (1~4층, 코어 피함)
+  for (const k of [1, 2, 3, 4]) for (const [a0, a1, N] of [[-7.2, 3.6, 3], [-18, -7.2, 4], [-25.2, -18, 5]]) if (k <= N) {
+    const z = Z(k);
+    for (let a = a0 + 1.8; a < a1; a += 3.6) for (const b of [-3.6, 0, 3.6]) {
+      if (b > 2 && (a < -18 || a > -1.8)) continue; if (k === 1 && b < -4.5) continue; lamp(a, b, z); }
   }
-  // --- 5층 하늘 대청: 처마 아래 한지 등 + 카운터의 사람
-  { const z = Z(5); for (const a of [-24, -21.6, -19.2]) for (const b of [-4.5, 4.5]) add('hanji', pt(a, b, z + 2.6), pt(a, b, z + 2.2), 0.2);
-    person(-23.0, -5.4, z, true); person(-20.4, -5.4, z, true); person(-19.0, 4.6, z); }
   return {R, B, SURF: {tile: []}, Q: [], stoneStrips: [], area: 0};
 }

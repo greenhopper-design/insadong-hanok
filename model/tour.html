@@ -385,11 +385,11 @@ function stairGen() {
     : GEN.tower({...b, sw: 0, deck: true, glassGF: true, cutR: i > EAST && b.N > bl[i - 1].N ? SKY_B : null})).filter(Boolean);
   parts.push(GEN.courtHouse({c: TOWER.c, u: TOWER.u, ...COURT, FH: TOWER.FH, N: 2, wallW: 3}));
   // 2026-11-30 도면집 보완: 계단실·승강기 — A: 서쪽 5층 단 코어(1층 → 5층 하늘 대청) + 승강기, B: 중정 채 서쪽 날개 계단(1 → 2층), C: 3층 단 동쪽 계단실(1층 → 3층 데크, 하늘 골목 시작)
+  // 2026-11-30 밤 코어 재설계 (이전 A·B·C 세 계단안 index_코어재설계전.html): 코어 W (5층 단 북쪽, 계단+승강기+화장실, 1→5층) · 코어 E (3층 단 북동, 계단+화장실, 1→3층+3층 데크, 중정 채와 문). 벽·화장실은 GEN.interiors
   parts.push(GEN.cores({c: TOWER.c, u: TOWER.u, stairs: [
-    {a0: -24.9, b0: 0.6, w: 3.0, run: 2.55, levels: [1, 4, 7, 10, 13], walls: true, top: 13},
-    {a0: 4.0, b0: 4.9, w: 3.0, run: 2.55, levels: [1, 4]},
-    {a0: 0.2, b0: -4.8, w: 3.0, run: 2.55, levels: [1, 4, 7, 9.75], walls: true, top: 12.2}],
-    lifts: [{a0: -21.4, b0: 3.2, s: 2.0, z0: 1, z1: 15.6}]}));
+    {a0: -25.0, b0: 2.65, w: 3.0, run: 2.55, levels: [1, 4, 7, 10, 13]},
+    {a0: 0.4, b0: 2.65, w: 3.0, run: 2.55, levels: [1, 4, 7, 9.75], top: 12.2}],
+    lifts: [{a0: -21.7, b0: 5.1, s: 2.0, z0: 1, z1: 15.6}]}));
   parts.push(GEN.interiors({c: TOWER.c, u: TOWER.u}));   // 2026-11-30 실사에 나온 가게 실내 (가구·칸막이·등·사람)   // 서쪽 바깥 변(3번)은 3층 단 벽에 붙음   // 낮은 동쪽 이웃이 있으면 하늘 골목 계단 자리에서 처마·난간을 끊음
   // 2026-11-29 사용자: "맨 위는 지붕으로, 베란다 없어도 됨" → 서쪽 5층 단에만 정통 팔작지붕 (모두 데크 안 index_모두데크.html)
   { const L = bl.at(-1), ca = (L.c[0] - TOWER.c[0]) * TOWER.u[0] + (L.c[1] - TOWER.c[1]) * TOWER.u[1], aW = ca - L.W / 2 - 1.2, aE = ca + L.W / 2 + 0.6, ov = 2.0, HB = TOWER.D / 2 + 2.6, zb = 1 + L.N * L.FH + 0.6;
@@ -663,7 +663,7 @@ renderer.setAnimationLoop(() => {
 });
 
 // ===================== 층 투어 (build_tour.py 가 넣음) =====================
-const STOPS = [{"id": "court", "fz": 1.0, "k": "1F", "name": "중정과 1층 공방", "sub": "흰 자갈·소나무·얕은 못을 두 층 통유리 방이 두름", "el": "EL±0", "area": "중정 채 1층", "day": "tour/img/m_court_day.jpg", "night": "tour/img/m_court_night.jpg", "gpt": ["tour/img/d_court_day.jpg"], "more": [], "hot": [0.546, 0.713], "out": [15, -22, 6], "pos": [9.9, -1.5, 2.3], "look": [20.5, 3.8, 3.6]}, {"id": "f2", "fz": 4.0, "k": "2F", "name": "2층 한지 공방", "sub": "기둥 사이 한지 창호, 한지 뜨는 작업대, 창 너머 중정 소나무", "el": "EL+3,000", "area": "중정 채 2층", "day": "tour/img/m_f2_day.jpg", "night": "tour/img/m_f2_night.jpg", "gpt": ["tour/img/d_f2_day.jpg"], "more": [], "hot": [0.795, 0.52], "out": [30, 22, 8], "pos": [23, 7.8, 5.6], "look": [6, 7.4, 5.2]}, {"id": "f3", "fz": 7.0, "k": "3F", "name": "3층 화랑", "sub": "서화·백자 전시, 남쪽 문 너머 3층 데크", "el": "EL+6,000", "area": "서쪽 세 단 3층", "day": "tour/img/d_f3_day.jpg", "night": "tour/img/d_f3_night.jpg", "gpt": ["tour/img/m_f3_day.jpg"], "more": [], "hot": [0.398, 0.51], "out": [-3, -24, 10], "pos": [-1.5, -4.2, 8.6], "look": [-12, 2.0, 8.2]}, {"id": "alley", "fz": 10.0, "k": "4F", "name": "하늘 골목", "sub": "3층 데크(EL+8,750)에서 4층 데크로 오르는 폭 3 m 나무 계단 17단", "el": "EL+8,750 → EL+11,750", "area": "3·4층 데크", "day": "tour/img/m_alley_day.jpg", "night": "tour/img/m_alley_night.jpg", "gpt": ["tour/img/d_alley_day.jpg"], "more": [], "hot": [0.46, 0.464], "out": [8, -24, 13], "pos": [3.5, -5.4, 11.4], "look": [-9, -5.4, 13.2]}, {"id": "f4", "fz": 10.0, "k": "4F", "name": "4층 찻집", "sub": "다실 좌석, 통창 밖 데크와 하늘 골목 계단, 인사동 기와지붕", "el": "EL+9,000", "area": "서쪽 두 단 4층", "day": "tour/img/m_f4_day.jpg", "night": "tour/img/m_f4_night.jpg", "gpt": ["tour/img/d_f4_day.jpg"], "more": [], "hot": [0.373, 0.286], "out": [-12, -24, 13], "pos": [-15.5, 1.5, 11.6], "look": [-4, -4.0, 10.6]}, {"id": "f5", "fz": 13.0, "k": "5F", "name": "하늘 대청", "sub": "벽 없는 5층 마루, 흰 카운터에서 인사동을 내려다봄", "el": "EL+12,000", "area": "5층 단", "day": "tour/img/d_f5_day.jpg", "night": "tour/img/d_f5_night.jpg", "gpt": ["tour/img/m_f5_day.jpg"], "more": [], "hot": [0.212, 0.314], "out": [-21, -26, 17], "pos": [-17.5, -5.0, 14.6], "look": [-26, 4.0, 14.0]}];
+const STOPS = [{"id": "court", "fz": 1.0, "k": "1F", "name": "1층 길가 가게 · 중정", "sub": "1층은 사라지는 전통 가게 — 서쪽 단에 표구사·고서점·필방, 중정 채에 한지 가게·도자 공방 가게·찻집이 흰 자갈 중정을 두름", "el": "EL±0", "area": "1층 · 길가 가게", "day": "tour/img/m_court_day.jpg", "night": "tour/img/m_court_night.jpg", "gpt": ["tour/img/d_court_day.jpg"], "more": [], "hot": [0.546, 0.713], "out": [15, -22, 6], "pos": [9.9, -1.5, 2.3], "look": [20.5, 3.8, 3.6]}, {"id": "f2", "fz": 4.0, "k": "2F", "name": "2층 만드는 층", "sub": "공방 층 — 중정 채 한지 공방(지통·말리는 한지), 서쪽 단에 표구 작업실·붓·먹 공방·전각 공방", "el": "EL+3,000", "area": "2층 · 공방", "day": "tour/img/m_f2_day.jpg", "night": "tour/img/m_f2_night.jpg", "gpt": ["tour/img/d_f2_day.jpg"], "more": [], "hot": [0.795, 0.52], "out": [30, 22, 8], "pos": [23, 7.8, 5.6], "look": [6, 7.4, 5.2]}, {"id": "f3", "fz": 7.0, "k": "3F", "name": "3층 보는 층", "sub": "세 단을 튼 한 방의 화랑 — 서화·백자, 양 끝 코어 벽에 족자", "el": "EL+6,000", "area": "3층 · 화랑", "day": "tour/img/d_f3_day.jpg", "night": "tour/img/d_f3_night.jpg", "gpt": ["tour/img/m_f3_day.jpg"], "more": [], "hot": [0.398, 0.51], "out": [-3, -24, 10], "pos": [-1.5, -4.2, 8.6], "look": [-12, 2.0, 8.2]}, {"id": "alley", "fz": 10.0, "k": "4F", "name": "하늘 골목", "sub": "3층 데크(EL+8,750)에서 4층 데크로 오르는 폭 3 m 나무 계단 17단", "el": "EL+8,750 → EL+11,750", "area": "3·4층 데크", "day": "tour/img/m_alley_day.jpg", "night": "tour/img/m_alley_night.jpg", "gpt": ["tour/img/d_alley_day.jpg"], "more": [], "hot": [0.46, 0.464], "out": [8, -24, 13], "pos": [3.5, -5.4, 11.4], "look": [-9, -5.4, 13.2]}, {"id": "f4", "fz": 10.0, "k": "4F", "name": "4층 쉬는 층", "sub": "찻집(다실) — 다탁과 방석, 북쪽 다구 카운터, 창밖 3층 데크와 하늘 골목", "el": "EL+9,000", "area": "4층 · 찻집", "day": "tour/img/m_f4_day.jpg", "night": "tour/img/m_f4_night.jpg", "gpt": ["tour/img/d_f4_day.jpg"], "more": [], "hot": [0.373, 0.286], "out": [-12, -24, 13], "pos": [-15.5, 1.5, 11.6], "look": [-4, -4.0, 10.6]}, {"id": "f5", "fz": 13.0, "k": "5F", "name": "하늘 대청", "sub": "벽 없는 5층 마루, 흰 카운터에서 인사동을 내려다봄", "el": "EL+12,000", "area": "5층 단", "day": "tour/img/d_f5_day.jpg", "night": "tour/img/d_f5_night.jpg", "gpt": ["tour/img/m_f5_day.jpg"], "more": [], "hot": [0.212, 0.314], "out": [-21, -26, 17], "pos": [-17.5, -5.0, 14.6], "look": [-26, 4.0, 14.0]}];
 const PH = {day: 'tour/img/m_ext_day.jpg', night: 'tour/img/m_ext_night.jpg'};   // 3D 와 윤곽이 더 맞는 판 (align_score.py: GPT 0.77 > 드리미나 0.67)   // 2026-11-30 3D 캡처 → 드리미나(Seedream 5.5) 실사   // 2026-11-30 3D 모델 캡처를 GPT 실사로 (형태·카메라 = 모델)
 const TW = (a, b, z) => V3([TOWER.c[0] + a * TOWER.u[0] - b * TOWER.u[1], TOWER.c[1] + a * TOWER.u[1] + b * TOWER.u[0], z]);
 const HEMI = scene.children.find(o => o.isHemisphereLight);
@@ -772,9 +772,9 @@ function setOpen(z, on, done){
   lanim = requestAnimationFrame(step);
 }
 const ISO = [['1F', 1.0], ['2F', 4.0], ['3F', 7.0], ['4F', 10.0], ['5F', 13.0], ['지붕', 99]];
-const ISOINFO = {'1F': '중정 채 1층(공방·가게·찻집·입구 홀) + 서쪽 세 단 1층(가게·전시) · 남쪽 회랑 2.2 m',
-  '2F': '중정 채 2층(갤러리 회랑·한지 공방·전시실) + 서쪽 세 단 2층 공방', '3F': '서쪽 세 단 3층 화랑 · 중정 채는 지붕만 (아래)',
-  '4F': '서쪽 두 단 4층 찻집 · 3층 데크(EL+8,750)와 하늘 골목 계단', '5F': '5층 하늘 대청(벽 없는 마루) · 4층 데크(EL+11,750)', '지붕': '자르지 않은 전체'};
+const ISOINFO = {'1F': '길가 가게: 표구사·고서점·필방·문방 (서쪽 단, 남쪽 회랑이 가게 앞) + 한지 가게·도자 공방 가게·찻집·입구 홀 (중정 채) · 코어 W(계단·승강기·화장실)·코어 E(계단·화장실)',
+  '2F': '만드는 층: 표구 작업실·붓·먹 공방·전각·서각 공방 + 한지 공방·갤러리 회랑·전시실 · 코어 E 동쪽 문으로 중정 채와 이어짐', '3F': '보는 층: 세 단을 튼 화랑 · 중정 채는 지붕 (아래)',
+  '4F': '쉬는 층: 찻집(다실) · 3층 데크(EL+8,750) 위 코어 E 계단탑과 하늘 골목 계단', '5F': '하늘 대청(벽 없는 마루) · 4층 데크(EL+11,750) · 코어 W 승강기', '지붕': '자르지 않은 전체'};
 let isoK = null;
 function iso(k){
   isoK = k; const z = ISO.find(x => x[0] === k)[1]; z >= 99 ? setOpen(CUTZ, false) : setOpen(z + 1.2, true);
