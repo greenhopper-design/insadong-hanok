@@ -41,6 +41,9 @@ body.showpanel #panel{display:block}
 #tourTop h1 small{display:block;font-size:11px;font-weight:400;color:var(--mute)}
 #tourTop button{font-size:13px;padding:7px 12px;min-height:36px}
 #nightBox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:rgba(250,249,246,.92);border:1px solid var(--line);border-radius:10px;padding:8px 14px;z-index:30;font-size:12px}
+#ovBox{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:rgba(250,249,246,.95);border:1px solid var(--line);border-radius:10px;padding:8px 14px;z-index:30;font-size:12px}
+#ovBox .row{display:flex;justify-content:space-between;color:var(--mute)}
+#ovBox input{width:100%;margin:4px 0 0}
 #nightBox .row{display:flex;justify-content:space-between;color:var(--mute)}
 #nightBox input{width:100%;margin:4px 0 0}
 #isoBar{position:fixed;right:12px;top:64px;z-index:30;background:rgba(250,249,246,.95);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:230px;font-size:12px}
@@ -81,8 +84,9 @@ body.night .hot3d{background:rgba(30,34,50,.9);color:#fff;border-color:#4a5070}
   <button id="toPhoto" class="on">실사 전경</button><button id="to3d">3D 모델</button><button id="toIso">층별 단면 아이소</button><button id="panelBtn">모델 패널</button></div>
 <div id="photo"><div class="stage" id="stage"><img class="ph" id="phDay" alt="인사동 계단 한옥 조감, 낮"><img class="ph" id="phNight" alt="인사동 계단 한옥 조감, 밤" style="opacity:0"></div></div>
 <div id="floors"></div>
-<div id="isoBar" hidden><b>층별 단면 아이소 — FL+1,200 에서 자름</b><div class="btns" id="isoBtns"></div><div class="note" id="isoNote"></div><button id="isoPhoto" style="margin-top:6px;width:100%">이 층 실사 단면 모형 보기 (드리미나)</button></div>
+<div id="isoBar" hidden><b>층별 단면 아이소 — FL+1,200 에서 자름</b><div class="btns" id="isoBtns"></div><div class="note" id="isoNote"></div><button id="isoPhoto" style="margin-top:6px;width:100%">이 층 실사 단면 모형 크게 보기</button></div>
 <div id="card"><h2 id="cTitle"></h2><div class="m" id="cMeta"></div><div class="thumbs" id="cThumbs"></div><div class="acts" id="cActs"></div><div class="note" id="cNote"></div></div>
+<div id="ovBox" hidden><div class="row"><span>3D</span><span>3D 위에 실사 겹쳐 보기 (같은 시점)</span><span>실사</span></div><input type="range" id="ov" min="0" max="1" step="0.01" value="0" aria-label="3D와 실사 겹치기"></div>
 <div id="nightBox"><div class="row"><span>낮</span><span id="nTxt">낮 — 슬라이더를 밀면 밤 (창·한지 등이 켜짐)</span><span>밤</span></div><input type="range" id="night" min="0" max="1" step="0.01" value="0" aria-label="낮과 밤"></div>
 
 <svg id="compass" viewBox="-30 -30 60 60"><circle r="27" fill="rgba(255,255,255,.85)" stroke="#bbb"/><g id="needle"><path d="M0,-21 L6,4 L0,0 L-6,4Z" fill="#e0602a"/><text y="-23" text-anchor="middle" font-size="9" font-weight="700" fill="#22211f" dy="-1">N</text></g></svg>
@@ -658,8 +662,8 @@ renderer.setAnimationLoop(() => {
 });
 
 // ===================== 층 투어 (build_tour.py 가 넣음) =====================
-const STOPS = [{"id": "court", "fz": 1.0, "k": "1F", "name": "중정과 1층 공방", "sub": "흰 자갈·소나무·얕은 못을 두 층 통유리 방이 두름", "el": "EL±0", "area": "중정 채 1층", "day": "tour/img/d_court_day.jpg", "night": "tour/img/d_court_night.jpg", "gpt": ["tour/img/m_court_day.jpg"], "more": [], "hot": [0.546, 0.713], "out": [15, -22, 6], "pos": [9.9, -1.5, 2.3], "look": [20.5, 3.8, 3.6]}, {"id": "f2", "fz": 4.0, "k": "2F", "name": "2층 한지 공방", "sub": "기둥 사이 한지 창호, 한지 뜨는 작업대, 창 너머 중정 소나무", "el": "EL+3,000", "area": "중정 채 2층", "day": "tour/img/d_f2_day.jpg", "night": "tour/img/d_f2_night.jpg", "gpt": ["tour/img/m_f2_day.jpg"], "more": [], "hot": [0.795, 0.52], "out": [30, 22, 8], "pos": [23, 7.8, 5.6], "look": [6, 7.4, 5.2]}, {"id": "f3", "fz": 7.0, "k": "3F", "name": "3층 화랑", "sub": "서화·백자 전시, 남쪽 문 너머 3층 데크", "el": "EL+6,000", "area": "서쪽 세 단 3층", "day": "tour/img/d_f3_day.jpg", "night": "tour/img/d_f3_night.jpg", "gpt": ["tour/img/m_f3_day.jpg"], "more": [], "hot": [0.398, 0.51], "out": [-3, -24, 10], "pos": [-1.5, -4.2, 8.6], "look": [-12, 2.0, 8.2]}, {"id": "alley", "fz": 10.0, "k": "4F", "name": "하늘 골목", "sub": "3층 데크(EL+8,750)에서 4층 데크로 오르는 폭 3 m 나무 계단 17단", "el": "EL+8,750 → EL+11,750", "area": "3·4층 데크", "day": "tour/img/d_alley_day.jpg", "night": "tour/img/d_alley_night.jpg", "gpt": ["tour/img/m_alley_day.jpg"], "more": [], "hot": [0.46, 0.464], "out": [8, -24, 13], "pos": [3.5, -5.4, 11.4], "look": [-9, -5.4, 13.2]}, {"id": "f4", "fz": 10.0, "k": "4F", "name": "4층 찻집", "sub": "다실 좌석, 통창 밖 데크와 하늘 골목 계단, 인사동 기와지붕", "el": "EL+9,000", "area": "서쪽 두 단 4층", "day": "tour/img/d_f4_day.jpg", "night": "tour/img/d_f4_night.jpg", "gpt": ["tour/img/m_f4_day.jpg"], "more": [], "hot": [0.373, 0.286], "out": [-12, -24, 13], "pos": [-15.5, 1.5, 11.6], "look": [-4, -4.0, 10.6]}, {"id": "f5", "fz": 13.0, "k": "5F", "name": "하늘 대청", "sub": "벽 없는 5층 마루, 흰 카운터에서 인사동을 내려다봄", "el": "EL+12,000", "area": "5층 단", "day": "tour/img/d_f5_day.jpg", "night": "tour/img/d_f5_night.jpg", "gpt": ["tour/img/m_f5_day.jpg"], "more": [], "hot": [0.212, 0.314], "out": [-21, -26, 17], "pos": [-17.5, -5.0, 14.6], "look": [-26, 4.0, 14.0]}];
-const PH = {day: 'tour/img/d_ext_day.jpg', night: 'tour/img/d_ext_night.jpg'};   // 2026-11-30 3D 캡처 → 드리미나(Seedream 5.5) 실사   // 2026-11-30 3D 모델 캡처를 GPT 실사로 (형태·카메라 = 모델)
+const STOPS = [{"id": "court", "fz": 1.0, "k": "1F", "name": "중정과 1층 공방", "sub": "흰 자갈·소나무·얕은 못을 두 층 통유리 방이 두름", "el": "EL±0", "area": "중정 채 1층", "day": "tour/img/m_court_day.jpg", "night": "tour/img/m_court_night.jpg", "gpt": ["tour/img/d_court_day.jpg"], "more": [], "hot": [0.546, 0.713], "out": [15, -22, 6], "pos": [9.9, -1.5, 2.3], "look": [20.5, 3.8, 3.6]}, {"id": "f2", "fz": 4.0, "k": "2F", "name": "2층 한지 공방", "sub": "기둥 사이 한지 창호, 한지 뜨는 작업대, 창 너머 중정 소나무", "el": "EL+3,000", "area": "중정 채 2층", "day": "tour/img/m_f2_day.jpg", "night": "tour/img/m_f2_night.jpg", "gpt": ["tour/img/d_f2_day.jpg"], "more": [], "hot": [0.795, 0.52], "out": [30, 22, 8], "pos": [23, 7.8, 5.6], "look": [6, 7.4, 5.2]}, {"id": "f3", "fz": 7.0, "k": "3F", "name": "3층 화랑", "sub": "서화·백자 전시, 남쪽 문 너머 3층 데크", "el": "EL+6,000", "area": "서쪽 세 단 3층", "day": "tour/img/d_f3_day.jpg", "night": "tour/img/d_f3_night.jpg", "gpt": ["tour/img/m_f3_day.jpg"], "more": [], "hot": [0.398, 0.51], "out": [-3, -24, 10], "pos": [-1.5, -4.2, 8.6], "look": [-12, 2.0, 8.2]}, {"id": "alley", "fz": 10.0, "k": "4F", "name": "하늘 골목", "sub": "3층 데크(EL+8,750)에서 4층 데크로 오르는 폭 3 m 나무 계단 17단", "el": "EL+8,750 → EL+11,750", "area": "3·4층 데크", "day": "tour/img/m_alley_day.jpg", "night": "tour/img/m_alley_night.jpg", "gpt": ["tour/img/d_alley_day.jpg"], "more": [], "hot": [0.46, 0.464], "out": [8, -24, 13], "pos": [3.5, -5.4, 11.4], "look": [-9, -5.4, 13.2]}, {"id": "f4", "fz": 10.0, "k": "4F", "name": "4층 찻집", "sub": "다실 좌석, 통창 밖 데크와 하늘 골목 계단, 인사동 기와지붕", "el": "EL+9,000", "area": "서쪽 두 단 4층", "day": "tour/img/m_f4_day.jpg", "night": "tour/img/m_f4_night.jpg", "gpt": ["tour/img/d_f4_day.jpg"], "more": [], "hot": [0.373, 0.286], "out": [-12, -24, 13], "pos": [-15.5, 1.5, 11.6], "look": [-4, -4.0, 10.6]}, {"id": "f5", "fz": 13.0, "k": "5F", "name": "하늘 대청", "sub": "벽 없는 5층 마루, 흰 카운터에서 인사동을 내려다봄", "el": "EL+12,000", "area": "5층 단", "day": "tour/img/d_f5_day.jpg", "night": "tour/img/d_f5_night.jpg", "gpt": ["tour/img/m_f5_day.jpg"], "more": [], "hot": [0.212, 0.314], "out": [-21, -26, 17], "pos": [-17.5, -5.0, 14.6], "look": [-26, 4.0, 14.0]}];
+const PH = {day: 'tour/img/m_ext_day.jpg', night: 'tour/img/m_ext_night.jpg'};   // 3D 와 윤곽이 더 맞는 판 (align_score.py: GPT 0.77 > 드리미나 0.67)   // 2026-11-30 3D 캡처 → 드리미나(Seedream 5.5) 실사   // 2026-11-30 3D 모델 캡처를 GPT 실사로 (형태·카메라 = 모델)
 const TW = (a, b, z) => V3([TOWER.c[0] + a * TOWER.u[0] - b * TOWER.u[1], TOWER.c[1] + a * TOWER.u[1] + b * TOWER.u[0], z]);
 const HEMI = scene.children.find(o => o.isHemisphereLight);
 const BG0 = new THREE.Color('#eceae4'), BG1 = new THREE.Color('#141a2c');
@@ -682,6 +686,7 @@ $('night').oninput = e => setNight(+e.target.value);
 
 // --- 실사 전경 (GPT·드리미나 사진) + 층 핫스팟
 function showPhoto(st){
+  if (ovSt) { ovSt = null; $('ovBox').hidden = true; $('photo').style.opacity = ''; $('photo').style.pointerEvents = ''; resize(); }
   shown = st; where = 'photo'; $('photo').style.display = ''; $('floors').style.display = 'none';
   phDay.src = st ? st.day : PH.day; const n = st ? st.night : PH.night;
   if (n) phNight.src = n; phNight.style.opacity = n ? NIGHT : 0;
@@ -727,10 +732,10 @@ function fly(st){   // 릴처럼: 누른 층 위가 모형 뚜껑처럼 들려 �
   isoK = null; $('isoBar').hidden = true; to3d(); tourVis(false);
   document.querySelectorAll('#floors button').forEach(b => b.classList.toggle('on', b.dataset.id === st.id));
   const P = TW(...st.pos), L = TW(...st.look), O = TW(...st.out), c = TW(2, 0, st.fz + 1);
-  controls.minDistance = 0.5; setOpen(st.fz + 1.2, true);
-  tween([[c.clone().add(new THREE.Vector3(35, 37, 39)), c]], () => setTimeout(() => { setOpen(CUTZ, false); tween([[O, P], [P, L]]); }, RM ? 0 : 900));
+  controls.minDistance = 0.5; setOpen(st.fz + 1.2, true); ovSet(null);
+  tween([[c.clone().add(new THREE.Vector3(35, 37, 39)), c]], () => setTimeout(() => { setOpen(CUTZ, false); tween([[O, P], [P, L]], () => ovSet(st, [P, L])); }, RM ? 0 : 900));
 }
-function overview(){ to3d(); cur = null; $('card').style.display = 'none'; tourVis(true);
+function overview(){ ovSet(null); to3d(); cur = null; $('card').style.display = 'none'; tourVis(true);
   document.querySelectorAll('#floors button').forEach(b => b.classList.remove('on')); tween([TOVER]); }
 
 function card(st){
@@ -776,14 +781,29 @@ function iso(k){
   $('isoBtns').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.textContent === k));
   $('isoNote').textContent = (z < 99 ? `${k} 바닥 ${EL_(z)} · 절단 높이 FL+1,200 · ` : '') + ISOINFO[k];
   const c = TW(2, 0, Math.min(z, 13) + 1);
-  tween([[c.clone().add(new THREE.Vector3(35, 37, 39)), c]]);
+  const Pi = c.clone().add(new THREE.Vector3(35, 37, 39)); ovSet(null);
+  tween([[Pi, c]], () => { if (ISOIMG[k]) ovSet({day: ISOIMG[k], night: null}, [Pi, c]); });
 }
 const EL_ = z => { const d = Math.round((z - 1) * 1000); return d ? `EL${d > 0 ? '+' : ''}${d.toLocaleString()}` : 'EL±0'; };
 ISO.forEach(([k]) => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => iso(k); $('isoBtns').appendChild(b); });
-const isoOff = () => { if (CUTZ < 1e3) setOpen(CUTZ, false); isoK = null; $('isoBar').hidden = true; };
+// --- 3D 위에 같은 시점 실사 겹치기: 사진은 이 시점 캡처를 실사화한 것이라 기둥·지붕이 겹쳐야 맞음
+const ISOIMG = {"1F": "tour/img/g_iso_1F.jpg", "2F": "tour/img/g_iso_2F.jpg", "3F": "tour/img/g_iso_3F.jpg", "4F": "tour/img/g_iso_4F.jpg", "5F": "tour/img/g_iso_5F.jpg", "\uc9c0\ubd95": "tour/img/g_iso_R.jpg"};
+let ovSt = null, ovPose = null;
+function ovSet(st, pose){ ovSt = st; ovPose = pose; $('ovBox').hidden = !st; $('ov').value = 0; ovApply(0); }
+function ovApply(t){
+  const ph = $('photo');
+  if (!ovSt || t <= 0) { if (where === '3d') ph.style.display = 'none'; ph.style.opacity = ''; ph.style.pointerEvents = ''; resize(); return; }
+  phDay.src = ovSt.day; phNight.style.opacity = 0; stage.querySelectorAll('.hot').forEach(h => h.style.display = 'none');
+  ph.style.display = ''; ph.style.opacity = t; ph.style.pointerEvents = 'none';
+  camera.position.copy(ovPose[0]); controls.target.copy(ovPose[1]); controls.update();
+  const a = innerWidth / innerHeight;   // 사진은 16:9 가 화면을 덮게 잘림 → 넓은 화면이면 3D 세로 시야도 같은 만큼 좁힘
+  camera.fov = a > 16 / 9 ? 2 * Math.atan(Math.tan(17.5 * Math.PI / 180) * (16 / 9) / a) * 180 / Math.PI : 35; camera.updateProjectionMatrix();
+}
+$('ov').oninput = e => ovApply(+e.target.value);
+const isoOff = () => { ovSet(null); if (CUTZ < 1e3) setOpen(CUTZ, false); isoK = null; $('isoBar').hidden = true; };
 $('toIso').onclick = () => iso('1F');
-$('isoPhoto').onclick = () => { const k = isoK === '지붕' ? 'R' : isoK; const st = {day: `tour/img/d_iso_${k}.jpg`, night: null, name: k};
-  showPhoto(st); $('isoBar').hidden = false; $('nTxt').textContent = `${k} 단면 모형 실사 (드리미나) — 3D로 돌아가려면 위 「층별 단면 아이소」`; };
+$('isoPhoto').onclick = () => { const k = isoK; const st = {day: ISOIMG[k], night: null, name: k};
+  showPhoto(st); $('isoBar').hidden = false; $('nTxt').textContent = `${k} 단면 모형 실사 — 3D로 돌아가려면 위 「층별 단면 아이소」`; };
 window.__iso = iso;
 // 캡처 (도판·실사 바탕용): 정해진 시점에서 w×h 로 그려 PNG dataURL
 window.__cap = (P, L, w = 1600, h = 900) => { const s = new THREE.Vector2(); renderer.getSize(s); const a = camera.aspect, f = camera.fov;
